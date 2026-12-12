@@ -12,15 +12,15 @@ API 密钥: sk-tabbit-local
 开始前先启动本地网关：
 
 ```powershell
-tabbit2api start
+tabbit2api-rust start
 ```
 
-如果你还没有 runtime profile，直接运行 `tabbit2api` 也可以，它会自动拉起登录并等待完成。
+如果你还没有 runtime profile，直接运行 `tabbit2api-rust` 也可以，它会自动拉起登录并等待完成。
 
 首次配置或登录异常时，建议先在官方 Tabbit 客户端确认网页聊天可用，然后关闭所有 Tabbit 窗口并刷新本地运行时 profile：
 
 ```powershell
-tabbit2api login --refresh
+tabbit2api-rust login --refresh
 ```
 
 ## Codex 接入
@@ -82,14 +82,14 @@ API 模式: codex_responses
 
 ## 首次接入建议
 
-1. 运行 `tabbit2api doctor`
-2. 运行 `tabbit2api start`
+1. 运行 `tabbit2api-rust doctor`
+2. 运行 `tabbit2api-rust start`
 3. 访问 `/health`
 4. 再接客户端配置
 
 ## 常见错误
 
-- 运行态页面跳到 `/login` 或接口返回 `login_required`：关闭所有 Tabbit 窗口后运行 `tabbit2api login --refresh`。
+- 运行态页面跳到 `/login` 或接口返回 `login_required`：关闭所有 Tabbit 窗口后运行 `tabbit2api-rust login --refresh`。
 - 已登录状态下某个模型返回 `[492] 欢迎使用 Tabbit 浏览器...`：这也可能是当前模型权限、额度或策略限制；`tabbit/priority` 会继续尝试目录中的免费模型，并使用 `tabbit/Default` 作为最终兜底。
 - `health ok` 但客户端调用失败：`/health` 不会发起真实 Tabbit 消息请求，需要再用 `POST /v1/responses` 或客户端实际请求验证。
 - `login --refresh` 后 Codex 仍失败：先用下面的最小请求确认登录态。最小请求正常时检查 `[tabbit-prompt]` 日志，确认自动压缩后的 `sent` 长度。

@@ -79,7 +79,7 @@ test("prepareLabProfile records warnings for inaccessible login-state files", as
       code: "EPERM",
       path: "Default/Network/Cookies",
       message:
-        "A Tabbit login-state file could not be copied. Close Tabbit, then run `tabbit2api login --refresh`.",
+        "A Tabbit login-state file could not be copied. Close Tabbit, then run `tabbit2api-rust login --refresh`.",
     });
   } finally {
     console.warn = originalWarn;

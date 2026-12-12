@@ -1188,7 +1188,7 @@ export function diagnoseLoginState(loginState, requestedModelAlias, prompt) {
       ok: false,
       error: "login_required",
       detail: appendPromptDiagnostics(
-        "The local Tabbit runtime page is on the login page even though cached browser state may still contain a token. Close all Tabbit windows, then run `tabbit2api login --refresh` and complete sign-in in the login window.",
+        "The local Tabbit runtime page is on the login page even though cached browser state may still contain a token. Close all Tabbit windows, then run `tabbit2api-rust login --refresh` and complete sign-in in the login window.",
         prompt,
       ),
       requestedModelAlias,
@@ -1202,7 +1202,7 @@ export function diagnoseLoginState(loginState, requestedModelAlias, prompt) {
       ok: false,
       error: "login_required",
       detail: appendPromptDiagnostics(
-        "Tabbit sign-in state is not available in the runtime page. Close all Tabbit windows, then run `tabbit2api login --refresh` and sign in once inside the login browser window.",
+        "Tabbit sign-in state is not available in the runtime page. Close all Tabbit windows, then run `tabbit2api-rust login --refresh` and sign in once inside the login browser window.",
         prompt,
       ),
       requestedModelAlias,
@@ -1216,7 +1216,7 @@ export function diagnoseLoginState(loginState, requestedModelAlias, prompt) {
       ok: false,
       error: "login_required",
       detail: appendPromptDiagnostics(
-        "Tabbit returned the browser sign-in gate in the runtime page. Close all Tabbit windows, then run `tabbit2api login --refresh` so Tabbit2API can refresh its local runtime profile.",
+        "Tabbit returned the browser sign-in gate in the runtime page. Close all Tabbit windows, then run `tabbit2api-rust login --refresh` so Tabbit2API can refresh its local runtime profile.",
         prompt,
       ),
       requestedModelAlias,
@@ -1230,7 +1230,7 @@ export function diagnoseLoginState(loginState, requestedModelAlias, prompt) {
       ok: false,
       error: "login_required",
       detail: appendPromptDiagnostics(
-        "The local Tabbit runtime profile is not logged in. Run `tabbit2api login --refresh` and sign in once inside the login browser window.",
+        "The local Tabbit runtime profile is not logged in. Run `tabbit2api-rust login --refresh` and sign in once inside the login browser window.",
         prompt,
       ),
       requestedModelAlias,
@@ -2125,7 +2125,7 @@ function directHttpFailure(status, bodyText, options = {}) {
     return {
       ok: false,
       error: "login_required",
-      detail: `Tabbit API returned HTTP ${status}. Run \`tabbit2api login --refresh\` and sign in again.`,
+      detail: `Tabbit API returned HTTP ${status}. Run \`tabbit2api-rust login --refresh\` and sign in again.`,
       source: "direct_api",
     };
   }
@@ -2158,7 +2158,7 @@ function directHttpFailure(status, bodyText, options = {}) {
         ok: false,
         error: "login_required",
         detail:
-          "Tabbit returned the sign-in gate. Run `tabbit2api login --refresh` and sign in again.",
+          "Tabbit returned the sign-in gate. Run `tabbit2api-rust login --refresh` and sign in again.",
         source: "direct_api",
       };
     }
@@ -2541,7 +2541,7 @@ async function sendUsingDirectApi(
           ok: false,
           error: "login_required",
           detail:
-            "The runtime profile has no Tabbit auth cookie. Run `tabbit2api login --refresh` and sign in again.",
+            "The runtime profile has no Tabbit auth cookie. Run `tabbit2api-rust login --refresh` and sign in again.",
           source: "direct_api",
           roomId: activeRoomId,
         };

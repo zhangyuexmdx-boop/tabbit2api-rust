@@ -145,7 +145,7 @@ async function runWebSearch(input, deps) {
     `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
     {
       headers: {
-        "user-agent": "tabbit2api/0.1 (+https://localhost)",
+        "user-agent": "tabbit2api-rust/0.2 (+https://localhost)",
       },
     },
   );
@@ -180,7 +180,7 @@ async function runWebFetch(input, deps) {
   const fetchImpl = deps.fetch ?? globalThis.fetch;
   const response = await fetchImpl(url, {
     headers: {
-      "user-agent": "tabbit2api/0.1 (+https://localhost)",
+      "user-agent": "tabbit2api-rust/0.2 (+https://localhost)",
     },
   });
 

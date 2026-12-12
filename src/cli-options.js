@@ -9,13 +9,13 @@ export const DEFAULT_PORT = 50124;
 export const DEFAULT_HOST = "127.0.0.1";
 export const DEFAULT_API_KEY = "sk-tabbit-local";
 
-export const HELP_TEXT = `Tabbit2API
+export const HELP_TEXT = `Tabbit2API Rust
 
 Usage:
-  tabbit2api [start] [options]
-  tabbit2api doctor [options]
-  tabbit2api login [options]
-  tabbit2api probe [options]
+  tabbit2api-rust [start] [options]
+  tabbit2api-rust doctor [options]
+  tabbit2api-rust login [options]
+  tabbit2api-rust probe [options]
 
 Commands:
   start        Start the local gateway (default)
@@ -33,9 +33,9 @@ Options:
   --version, -v       Show package version
 
 Examples:
-  npx tabbit2api
-  tabbit2api doctor
-  tabbit2api start --port 50125
+  tabbit2api-rust
+  tabbit2api-rust doctor
+  tabbit2api-rust start --port 50125
 
 Environment:
   TABBIT_LAB_ROOT     Override runtime data directory

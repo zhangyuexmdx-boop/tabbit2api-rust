@@ -18,6 +18,17 @@ if (portArg && /^\d+$/.test(portArg)) {
   setDefault("PORT", portArg);
 }
 
+// The Rust front door holds our stdin open and closes it when it exits, even after a hard
+// kill. Exiting here keeps no browser or Node process behind. Replays start this script
+// themselves and never set the flag, so they are unaffected.
+if (process.env.TABBIT_PARENT_WATCH === "1") {
+  const leave = () => process.exit(0);
+  process.stdin.resume();
+  process.stdin.on("end", leave);
+  process.stdin.on("close", leave);
+  process.stdin.on("error", leave);
+}
+
 setDefault("TABBIT_EXECUTABLE", path.join(localAppData, "Tabbit Browser", "Application", "Tabbit Browser.exe"));
 setDefault("TABBIT_USER_DATA_DIR", path.join(localAppData, "Tabbit", "User Data"));
 setDefault("TABBIT_API_KEY", "sk-tabbit-local");

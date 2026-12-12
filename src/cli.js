@@ -27,7 +27,7 @@ export async function runStart(options, deps = {}) {
       waitForLogin: true,
     });
     console.log(`Runtime profile is ready at ${labProfileDir}.`);
-    console.log(`After startup, verify with http://${options.host}:${options.port}/health or run \`tabbit2api doctor\`.`);
+    console.log(`After startup, verify with http://${options.host}:${options.port}/health or run \`tabbit2api-rust doctor\`.`);
   }
 
   start({

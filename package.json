@@ -1,16 +1,16 @@
 {
-  "name": "tabbit2api",
-  "version": "0.1.9",
+  "name": "tabbit2api-rust",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Tabbit to OpenAI Responses-compatible gateway for local agent integrations.",
+  "description": "Tabbit to OpenAI Responses-compatible gateway for local agent integrations, with a Rust front door.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hwttop5/tabbit2api.git"
+    "url": "git+https://github.com/zhangyuexmdx-boop/tabbit2api-rust.git"
   },
   "bugs": {
-    "url": "https://github.com/hwttop5/tabbit2api/issues"
+    "url": "https://github.com/zhangyuexmdx-boop/tabbit2api-rust/issues"
   },
-  "homepage": "https://github.com/hwttop5/tabbit2api#readme",
+  "homepage": "https://github.com/zhangyuexmdx-boop/tabbit2api-rust#readme",
   "keywords": [
     "tabbit",
     "openai",
@@ -28,7 +28,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "bin": {
-    "tabbit2api": "src/cli.js"
+    "tabbit2api-rust": "src/cli.js"
   },
   "files": [
     "src/",

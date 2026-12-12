@@ -1,23 +1,17 @@
-# Tabbit2API Example Configuration
+# Tabbit2API Rust Example Configuration
 
-These examples assume that you have already started the Tabbit2API gateway locally.
+These examples assume that you have already started the Tabbit2API Rust gateway locally.
 
-Start it with either of these commands:
+Start it with:
 
 ```powershell
-tabbit2api
+.\start.cmd
 ```
 
-or:
+For first use or when `[492] 欢迎使用 Tabbit 浏览器...` appears, close all Tabbit windows first, then refresh Tabbit2API Rust's local runtime profile:
 
 ```powershell
-tabbit2api start
-```
-
-For first use or when `[492] 欢迎使用 Tabbit 浏览器...` appears, close all Tabbit windows first, then refresh Tabbit2API's local runtime profile:
-
-```powershell
-tabbit2api login --refresh
+node src\cli.js login --refresh
 ```
 
 If only clients such as Codex still fail after the refresh, use a minimal `POST /v1/responses` request to verify the gateway login state. If the minimal request works but Codex errors contain large `Prompt diagnostics`, the client's hidden system prompt, tool schema, or conversation history has made the actual prompt much longer than it appears. Start a new Codex session or reduce the context and try again.

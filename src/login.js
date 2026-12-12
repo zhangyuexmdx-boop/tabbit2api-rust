@@ -38,7 +38,7 @@ function printProfileSyncWarnings(profile) {
   }
 
   console.warn("Tabbit2API could not copy some Tabbit login-state files.");
-  console.warn("Close all Tabbit windows, then run `tabbit2api login --refresh`.");
+  console.warn("Close all Tabbit windows, then run `tabbit2api-rust login --refresh`.");
   for (const warning of warnings) {
     console.warn(`- ${warning.path} (${warning.code})`);
   }

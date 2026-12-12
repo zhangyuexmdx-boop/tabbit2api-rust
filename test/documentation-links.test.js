@@ -14,8 +14,6 @@ const documentationFiles = [
   "docs/api.en.md",
   "docs/integrations.md",
   "docs/integrations.en.md",
-  "docs/publishing.md",
-  "docs/publishing.en.md",
   "examples/README.md",
   "examples/README.en.md",
 ];

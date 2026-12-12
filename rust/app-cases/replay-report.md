@@ -1,6 +1,6 @@
 # App replay
 
-Build: `C:/Users/Administrator/tools/tabbit2api/rust/app/target/release/tabbit2api.exe`
+Build: `C:/Users/Administrator/tools/tabbit2api-rust/rust/app/target/release/tabbit2api-rust.exe`
 
 Passed: 151/151
 

@@ -33,6 +33,13 @@ pub async fn handle(_route: &str, _params: HashMap<String, String>, req: Request
         return proxy(parts, bytes).await;
     }
 
+    // See `openai_responses`: an attachment the original rejects is a 400, not a failed session.
+    if let Err(message) =
+        attachments_rs::port::collect_chat_attachments(read(&request_body, "messages").clone())
+    {
+        return openai_error(400, &message, "invalid_request_error", HeaderMap::new());
+    }
+
     let session = match session(&headers, &bytes).await {
         Ok(value) => value,
         Err(_) => return proxy(parts, bytes).await,

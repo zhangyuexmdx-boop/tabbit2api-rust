@@ -46,7 +46,7 @@ tabbit/priority
 
 `/health` 不会主动发起 Tabbit 消息请求，适合做启动后自检。
 
-运行态初始化后，响应还会包含当前页面 URL、`isLoginPage`、登录桥接状态和最近一次桥接错误等诊断字段。`isLoginPage=true` 表示运行态已经进入登录页，即使缓存状态仍显示存在 token，也需要重新执行 `tabbit2api login --refresh`。
+运行态初始化后，响应还会包含当前页面 URL、`isLoginPage`、登录桥接状态和最近一次桥接错误等诊断字段。`isLoginPage=true` 表示运行态已经进入登录页，即使缓存状态仍显示存在 token，也需要重新执行 `tabbit2api-rust login --refresh`。
 
 典型返回：
 
@@ -77,7 +77,7 @@ tabbit/priority
 `syncWarnings` 只包含相对路径和错误码，用于提示登录态相关文件是否因 Tabbit 正在运行、文件锁或权限问题没有复制成功。若这里出现 `Default/Network/Cookies`、`Local State` 等条目，请关闭所有 Tabbit 窗口后运行：
 
 ```powershell
-tabbit2api login --refresh
+tabbit2api-rust login --refresh
 ```
 
 ## `GET /v1/models`
@@ -160,7 +160,7 @@ Anthropic Messages 兼容层，适合 Claude Code、OpenClaw 等客户端。
 
 这层路由只影响本地兼容层对 Tabbit 的选择，不改变客户端看到的统一模型名。
 
-如果 Tabbit 返回 `[492] 欢迎使用 Tabbit 浏览器...`，网关会将其视为运行时 profile 未通过 Tabbit 浏览器登录态校验，而不是普通模型繁忙错误。请先关闭所有 Tabbit 窗口并刷新登录态；如果 `tabbit2api login --refresh` 后仍失败，先用最小 `POST /v1/responses` 请求验证网关是否能发送普通文本。
+如果 Tabbit 返回 `[492] 欢迎使用 Tabbit 浏览器...`，网关会将其视为运行时 profile 未通过 Tabbit 浏览器登录态校验，而不是普通模型繁忙错误。请先关闭所有 Tabbit 窗口并刷新登录态；如果 `tabbit2api-rust login --refresh` 后仍失败，先用最小 `POST /v1/responses` 请求验证网关是否能发送普通文本。
 
 如果最小请求正常，但 Codex / Claude Code 等客户端仍失败，请查看错误中的 `Prompt diagnostics`。这些客户端可能携带隐藏系统提示和历史上下文，实际 prompt 会明显长于可见消息。Tabbit2API 会在超过 19000 字符时自动压缩 system、developer 和旧历史上下文，并把发送长度控制在 Tabbit 实测约 20500 字符的上限以内；最新用户消息不会被截断。若安全压缩后仍然超限，接口会返回 `invalid_request`，此时需要减少当前用户输入、附件元数据、工具 schema 或最近上下文。
 

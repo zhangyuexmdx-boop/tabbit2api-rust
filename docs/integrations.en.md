@@ -12,15 +12,15 @@ Model name: tabbit/priority
 Start the local gateway before you begin:
 
 ```powershell
-tabbit2api start
+tabbit2api-rust start
 ```
 
-If you do not have a runtime profile yet, you can also run `tabbit2api`; it launches the login flow and waits for it to finish.
+If you do not have a runtime profile yet, you can also run `tabbit2api-rust`; it launches the login flow and waits for it to finish.
 
 For first-time setup or login problems, confirm that web chat works in the official Tabbit client, close all Tabbit windows, and refresh the local runtime profile:
 
 ```powershell
-tabbit2api login --refresh
+tabbit2api-rust login --refresh
 ```
 
 ## Codex integration
@@ -82,14 +82,14 @@ Model name: tabbit/priority
 
 ## Recommended first integration steps
 
-1. Run `tabbit2api doctor`
-2. Run `tabbit2api start`
+1. Run `tabbit2api-rust doctor`
+2. Run `tabbit2api-rust start`
 3. Visit `/health`
 4. Then configure the client
 
 ## Common errors
 
-- The runtime page navigates to `/login` or the endpoint returns `login_required`: close all Tabbit windows and run `tabbit2api login --refresh`.
+- The runtime page navigates to `/login` or the endpoint returns `login_required`: close all Tabbit windows and run `tabbit2api-rust login --refresh`.
 - A signed-in model returns `[492] 欢迎使用 Tabbit 浏览器...`: this can also indicate current model permissions, quota, or policy limits; `tabbit/priority` continues trying free models in the catalog and uses `tabbit/Default` as the final fallback.
 - `health ok` but client calls fail: `/health` does not send a real Tabbit message request, so verify with `POST /v1/responses` or an actual client request.
 - Codex still fails after `login --refresh`: first use the minimal request below to confirm the login state. If it works, inspect `[tabbit-prompt]` logs and confirm the `sent` length after automatic compression.

@@ -163,11 +163,11 @@ export async function runDoctor(options = {}, env = process.env, deps = {}) {
   } else if (!report.runtime.profileExists) {
     lines.push("");
     lines.push("Next step");
-    lines.push("- Run `tabbit2api` or `tabbit2api login --refresh` to create a runtime profile.");
+    lines.push("- Run `tabbit2api-rust` or `tabbit2api-rust login --refresh` to create a runtime profile.");
   } else if (!report.gateway.health.reachable) {
     lines.push("");
     lines.push("Next step");
-    lines.push("- Run `tabbit2api start` and retry `tabbit2api doctor` or `curl http://127.0.0.1:50124/health`.");
+    lines.push("- Run `tabbit2api-rust start` and retry `tabbit2api-rust doctor` or `curl http://127.0.0.1:50124/health`.");
   }
 
   console.log(lines.join("\n"));

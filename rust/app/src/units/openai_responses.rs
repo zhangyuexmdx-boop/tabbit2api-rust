@@ -34,6 +34,15 @@ pub async fn handle(_route: &str, _params: HashMap<String, String>, req: Request
         return proxy(parts, bytes).await;
     }
 
+    // The original validates attachments while normalizing, and a rejection comes back as its
+    // own 400 answer. Validating here keeps that status and message instead of the 502 the
+    // envelope below would report for a session call that itself failed.
+    if let Err(message) =
+        attachments_rs::port::collect_open_ai_attachments(read(&request_body, "input").clone())
+    {
+        return openai_error(400, &message, "invalid_request_error", HeaderMap::new());
+    }
+
     let session = match session(&headers, &bytes).await {
         Ok(value) => value,
         Err(_) => return proxy(parts, bytes).await,

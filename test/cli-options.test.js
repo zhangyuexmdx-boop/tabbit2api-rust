@@ -91,7 +91,7 @@ test("CLI detects help and version", () => {
   assert.equal(parseCliArgs(["--help"], {}).help, true);
   assert.equal(parseCliArgs(["--version"], {}).version, true);
   assert.match(readPackageVersion(), /^\d+\.\d+\.\d+/);
-  assert.match(HELP_TEXT, /tabbit2api doctor/);
+  assert.match(HELP_TEXT, /tabbit2api-rust doctor/);
   assert.match(HELP_TEXT, /Examples:/);
 });
 
@@ -298,7 +298,7 @@ test("start waits for login before launching when runtime profile is missing", a
     ["startGateway", { apiKey: "test-key", host: "127.0.0.1", port: 50124 }],
   ]);
   assert.match(logs.join("\n"), /did not find a runtime profile/);
-  assert.match(logs.join("\n"), /tabbit2api doctor/);
+  assert.match(logs.join("\n"), /tabbit2api-rust doctor/);
 });
 
 test("start launches directly when runtime profile already exists", async () => {

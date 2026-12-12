@@ -1,52 +1,79 @@
-# Tabbit2API
+# Tabbit2API Rust
 
 [简体中文](README.md) | English
 
-Tabbit2API is a local gateway that wraps the Tabbit client installed on your computer and exposes local endpoints compatible with OpenAI Responses, Chat Completions, Assistants, Realtime text, and Anthropic Messages for tools such as Codex, Claude Code, OpenClaw, and Hermes Agent.
+Tabbit2API Rust is a local gateway that wraps the Tabbit client installed on your computer and exposes local endpoints compatible with OpenAI Responses, Chat Completions, Assistants, Realtime text, and Anthropic Messages for tools such as Codex, Claude Code, OpenClaw, and Hermes Agent.
 
 It runs on your own machine, relies on the local Tabbit login state, and is intended as a single-user local automation bridge rather than a publicly hosted service.
 
+The gateway runs behind a Rust front door: `rust/app` listens on `127.0.0.1:50124` and answers authentication, attachment validation, non-streaming shaping, and `/v1/models` itself. The Tabbit session, login, attachment upload, and streaming paths that are not ported yet are served by the Node gateway in the same repository on a loopback port. `start.cmd` starts this pair.
+
+## Architecture
+
+| Layer | Owns | Notes |
+| --- | --- | --- |
+| Rust front door `rust/app` | Port 50124, authentication, attachment validation, `/v1/models`, non-streaming shaping | Starts the original Node gateway on a random loopback port; binds loopback only |
+| Node gateway `src/` | Tabbit session, login, attachment upload, streaming SSE | Serves the unported parts through `/__rust/session` and `/__rust/raw-models` |
+| Recorded replay `rust/app-cases` | 151 HTTP cases | 151/151 pass today; 6.0% of cases are answered by the original |
+
+The front door keeps the Node child's stdin as a pipe: when the front door exits or is killed, the pipe closes and Node exits with its parent, leaving no background browser or recording process. Loopback requests between Rust and Node use a connection pool and no TLS.
+
+Attachments on non-streaming requests are validated in Rust first: more than 5 files, a file over 20 MiB, or malformed data returns 400 directly instead of reaching the session layer and surfacing as a 502.
+
+The release build uses `opt-level=3`, fat LTO, `codegen-units=1`, symbol stripping, and mimalloc; on this Windows machine the front door binary shrank from 6.25 MiB to 5.85 MiB.
+
 ## Quick start
 
-Run temporarily:
+Install dependencies once:
 
 ```powershell
-npx tabbit2api
+.\install.cmd
 ```
 
-Install globally:
+Start in the background (Rust front door, no window):
 
 ```powershell
-npm i -g tabbit2api
-tabbit2api
+.\start.cmd
 ```
 
-If no usable runtime profile exists yet, Tabbit2API opens the Tabbit login window first and starts the gateway after you finish signing in.
+Stop the gateway and its runtime browser:
+
+```powershell
+.\stop.cmd
+```
+
+Run the original Node gateway in the foreground (rollback or debugging):
+
+```powershell
+.\start-bg.node.ps1
+```
+
+If no usable runtime profile exists yet, the gateway opens the Tabbit login window first and starts after you finish signing in.
 
 ## First login and profile refresh
 
-Tabbit2API uses an independent local runtime profile and does not take over an already running Tabbit window. Recommended flow:
+Tabbit2API Rust uses an independent local runtime profile and does not take over an already running Tabbit window. Recommended flow:
 
 1. Open the official Tabbit client and confirm that web chat works
 2. Close all Tabbit windows
-3. Run `tabbit2api login --refresh`
+3. Run `node src\cli.js login --refresh`
 4. Complete sign-in in the Tabbit2API login window that opens
-5. Run `tabbit2api start`
+5. Run `start.cmd`
 
-If the runtime has already navigated to the Tabbit login page, or an endpoint explicitly reports that the login state is unavailable, close Tabbit and run `tabbit2api login --refresh` again. If a model returns `[492]` while you are signed in, `tabbit/priority` continues trying other available models in the current catalog and ultimately falls back to `tabbit/Default`.
+If the runtime has already navigated to the Tabbit login page, or an endpoint explicitly reports that the login state is unavailable, close Tabbit and run `node src\cli.js login --refresh` again. If a model returns `[492]` while you are signed in, `tabbit/priority` continues trying other available models in the current catalog and ultimately falls back to `tabbit/Default`.
 
 ## Verify the environment
 
 Check local paths and gateway health:
 
 ```powershell
-tabbit2api doctor
+node src\cli.js doctor
 ```
 
-Start the gateway on the default port:
+Start the gateway in the background (Rust front door):
 
 ```powershell
-tabbit2api start
+.\start.cmd
 ```
 
 Health check:
@@ -81,7 +108,7 @@ On Windows, `TABBIT_EXECUTABLE` takes precedence. If it points to a renamed `Tab
 ```powershell
 $env:TABBIT_EXECUTABLE = "D:\Program Files\Tabbit\Application\Tabbit Browser.exe"
 $env:TABBIT_USER_DATA_DIR = "$env:LOCALAPPDATA\Tabbit\User Data"
-tabbit2api doctor
+node src\cli.js doctor
 ```
 
 Default runtime state directories:
@@ -95,18 +122,17 @@ Linux runtime directory: ~/.local/share/tabbit2api
 ## Common commands
 
 ```powershell
-tabbit2api
-tabbit2api start --port 50125
-tabbit2api login --refresh
-tabbit2api probe
-tabbit2api doctor
+.\start.cmd
+.\stop.cmd
+node src\cli.js login --refresh
+node src\cli.js probe
+node src\cli.js doctor
 ```
 
 ## Documentation
 
 - [API Reference](docs/api.en.md)
 - [Client Integrations](docs/integrations.en.md)
-- [Publishing Guide](docs/publishing.en.md)
 - [Example Configuration](examples/README.en.md)
 - [Contributing](CONTRIBUTING.en.md)
 - [AI/Maintainer Guide](AGENTS.en.md)

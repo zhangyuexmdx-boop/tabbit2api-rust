@@ -30,6 +30,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
+name = "attachments-rs"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "mimalloc",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "axum"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -647,6 +660,7 @@ dependencies = [
  "napi-sys",
  "nohash-hasher",
  "rustc-hash",
+ "tokio",
 ]
 
 [[package]]
@@ -989,11 +1003,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "tabbit2api"
-version = "0.1.0"
+name = "tabbit2api-rust"
+version = "0.2.0"
 dependencies = [
  "anthropic-rs",
+ "attachments-rs",
  "axum",
+ "mimalloc",
  "models-rs",
  "openai-chat-rs",
  "openai-responses-rs",

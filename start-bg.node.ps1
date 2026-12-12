@@ -38,4 +38,4 @@ Start-Process -FilePath "node" `
   -RedirectStandardOutput (Join-Path $root "gateway.log") `
   -RedirectStandardError (Join-Path $root "gateway.err.log")
 
-Write-Output "Tabbit2API started in background (headless). Logs: gateway.log, gateway.err.log"
+Write-Output "Tabbit2API Rust (Node gateway, no front door) started in background (headless). Logs: gateway.log, gateway.err.log"

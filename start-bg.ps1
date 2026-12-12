@@ -36,12 +36,12 @@ Set-Location $root
 # Node gateway used, so room reuse persists across restarts instead of being wiped.
 $env:TABBIT_STATE_DIR = Join-Path $env:LOCALAPPDATA "tabbit2api"
 $env:PORT = "50124"
-$exe = Join-Path $root "rust\app\target\release\tabbit2api.exe"
+$exe = Join-Path $root "rust\app\target\release\tabbit2api-rust.exe"
 Start-Process -FilePath $exe `
   -WorkingDirectory $root `
   -WindowStyle Hidden `
   -RedirectStandardOutput (Join-Path $root "gateway.log") `
   -RedirectStandardError (Join-Path $root "gateway.err.log")
 
-Write-Output "Tabbit2API (Rust front door) started on 127.0.0.1:50124. Logs: gateway.log, gateway.err.log"
+Write-Output "Tabbit2API Rust (front door) started on 127.0.0.1:50124. Logs: gateway.log, gateway.err.log"
 Write-Output "To run the previous Node gateway instead: start-bg.node.ps1"

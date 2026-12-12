@@ -988,7 +988,7 @@ test("Tabbit login diagnostics report missing sign-in bridge and prompt size", (
 
   assert.equal(result.error, "login_required");
   assert.match(result.detail, /Tabbit sign-in state is not available/);
-  assert.match(result.detail, /tabbit2api login --refresh/);
+  assert.match(result.detail, /tabbit2api-rust login --refresh/);
   assert.match(result.detail, /5 characters/);
 });
 

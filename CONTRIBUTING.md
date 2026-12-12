@@ -39,8 +39,8 @@ npm run hooks:install
 ```powershell
 npm install
 npm run hooks:install
-tabbit2api doctor
-tabbit2api
+node src\cli.js doctor
+npm start
 ```
 
 ## 持续集成

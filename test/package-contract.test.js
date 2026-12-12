@@ -5,8 +5,8 @@ import fs from "node:fs/promises";
 test("package metadata exposes the npm CLI and publish whitelist", async () => {
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
 
-  assert.equal(pkg.name, "tabbit2api");
-  assert.equal(pkg.bin.tabbit2api, "src/cli.js");
+  assert.equal(pkg.name, "tabbit2api-rust");
+  assert.equal(pkg.bin["tabbit2api-rust"], "src/cli.js");
   assert.equal(
     (await fs.readFile("src/cli.js", "utf8")).startsWith("#!/usr/bin/env node"),
     true,
@@ -25,12 +25,12 @@ test("package metadata exposes the npm CLI and publish whitelist", async () => {
   assert.equal(pkg.scripts["hooks:install"], "husky");
   assert.deepEqual(pkg.repository, {
     type: "git",
-    url: "git+https://github.com/hwttop5/tabbit2api.git",
+    url: "git+https://github.com/zhangyuexmdx-boop/tabbit2api-rust.git",
   });
   assert.deepEqual(pkg.bugs, {
-    url: "https://github.com/hwttop5/tabbit2api/issues",
+    url: "https://github.com/zhangyuexmdx-boop/tabbit2api-rust/issues",
   });
-  assert.equal(pkg.homepage, "https://github.com/hwttop5/tabbit2api#readme");
+  assert.equal(pkg.homepage, "https://github.com/zhangyuexmdx-boop/tabbit2api-rust#readme");
   assert.equal(pkg.engines.node, ">=18");
   assert.deepEqual(pkg.publishConfig, {
     access: "public",
@@ -44,8 +44,6 @@ test("package metadata exposes the npm CLI and publish whitelist", async () => {
     "docs/api.en.md",
     "docs/integrations.md",
     "docs/integrations.en.md",
-    "docs/publishing.md",
-    "docs/publishing.en.md",
     "README.en.md",
     "CONTRIBUTING.en.md",
     "AGENTS.en.md",

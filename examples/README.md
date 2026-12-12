@@ -1,23 +1,17 @@
-# Tabbit2API 示例配置
+# Tabbit2API Rust 示例配置
 
-这些示例默认你已经在本机启动了 Tabbit2API 网关。
+这些示例默认你已经在本机启动了 Tabbit2API Rust 网关。
 
 可以使用下面任一方式启动：
 
 ```powershell
-tabbit2api
+.\start.cmd
 ```
 
-或者：
+首次使用或遇到 `[492] 欢迎使用 Tabbit 浏览器...` 时，先关闭所有 Tabbit 窗口，再刷新 Tabbit2API Rust 的本地运行时 profile：
 
 ```powershell
-tabbit2api start
-```
-
-首次使用或遇到 `[492] 欢迎使用 Tabbit 浏览器...` 时，先关闭所有 Tabbit 窗口，再刷新 Tabbit2API 的本地运行时 profile：
-
-```powershell
-tabbit2api login --refresh
+node src\cli.js login --refresh
 ```
 
 如果刷新后只有 Codex 这类客户端仍失败，先用最小 `POST /v1/responses` 请求验证网关登录态。最小请求正常但 Codex 错误里的 `Prompt diagnostics` 很大时，说明客户端隐藏系统提示、工具 schema 或历史上下文已经让实际 prompt 明显变长，建议新开 Codex 会话或减少上下文后重试。

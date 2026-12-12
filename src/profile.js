@@ -64,7 +64,7 @@ function recordCopyWarning(context, sourcePath, error) {
     code: error?.code || "UNKNOWN",
     path: relativeProfilePath(context.sourceUserDataDir, sourcePath),
     message:
-      "A Tabbit login-state file could not be copied. Close Tabbit, then run `tabbit2api login --refresh`.",
+      "A Tabbit login-state file could not be copied. Close Tabbit, then run `tabbit2api-rust login --refresh`.",
   });
 }
 

@@ -39,8 +39,8 @@ This step is for contributors only. End users who install through npm or `npx` d
 ```powershell
 npm install
 npm run hooks:install
-tabbit2api doctor
-tabbit2api
+node src\cli.js doctor
+npm start
 ```
 
 ## Continuous integration

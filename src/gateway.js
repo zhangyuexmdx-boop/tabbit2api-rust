@@ -44,14 +44,22 @@ export function startGateway(options = {}) {
 
   const canaryMs = Number(process.env.TABBIT_CANARY_MS || 0);
   if (canaryMs > 0) {
+    let lastFailure = null;
     setInterval(async () => {
       try {
         const models = await getGatewayModelCatalog();
+        if (lastFailure !== null) {
+          console.log("[tabbit-canary] recovered");
+          lastFailure = null;
+        }
         console.log(`[tabbit-canary] ok models=${models.length}`);
       } catch (error) {
-        console.error(
-          `[tabbit-canary] failed: ${error?.message || error}`,
-        );
+        const message = String(error?.message || error);
+        // A closed browser answers the same way every round; log the change, not the repeat.
+        if (message !== lastFailure) {
+          console.error(`[tabbit-canary] failed: ${message}`);
+          lastFailure = message;
+        }
       }
     }, canaryMs).unref?.();
   }

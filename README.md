@@ -1,52 +1,79 @@
-# Tabbit2API
+# Tabbit2API Rust
 
 [English](README.en.md) | 简体中文
 
-Tabbit2API 是一个本地网关，它会把你电脑上已安装的 Tabbit 客户端封装成兼容 OpenAI Responses、Chat Completions、Assistants、Realtime 文本接口，以及 Anthropic Messages 的本地端点，供 Codex、Claude Code、OpenClaw、Hermes Agent 等工具使用。
+Tabbit2API Rust 是一个本地网关，它会把你电脑上已安装的 Tabbit 客户端封装成兼容 OpenAI Responses、Chat Completions、Assistants、Realtime 文本接口，以及 Anthropic Messages 的本地端点，供 Codex、Claude Code、OpenClaw、Hermes Agent 等工具使用。
 
 它运行在你自己的机器上，依赖本机 Tabbit 的登录状态，定位是本地单用户自动化桥接，而不是公网部署服务。
 
+网关由 Rust 前门驱动：`rust/app` 监听 `127.0.0.1:50124`，直接接管鉴权、附件校验、非流式请求成型以及 `/v1/models`；尚未移植的 Tabbit 会话、登录、附件上传和流式通道，由同仓库的 Node 网关在回环端口上提供。`start.cmd` 启动的就是这个组合。
+
+## 架构
+
+| 层 | 负责 | 说明 |
+| --- | --- | --- |
+| Rust 前门 `rust/app` | 监听 50124、鉴权、附件校验、`/v1/models`、非流式成型 | 启动时在回环随机端口拉起 Node 原版；只监听回环地址 |
+| Node 网关 `src/` | Tabbit 会话、登录、附件上传、流式 SSE | 通过 `/__rust/session`、`/__rust/raw-models` 提供前门未移植的部分 |
+| 录制回归 `rust/app-cases` | 151 个 HTTP 用例 | 当前 151/151 通过，6.0% 的用例由 Node 原版应答 |
+
+前门把 Node 子进程的 stdin 保持为管道：前门退出或被强杀时管道关闭，Node 随父进程退出，不会留下后台浏览器或记录进程。Rust 与 Node 之间的回环请求走连接池，不经过 TLS。
+
+非流式请求的附件在 Rust 侧先行校验：超过 5 个、单文件超过 20 MiB 或数据无效时直接返回 400，不再落到会话层被误报成 502。
+
+release 构建使用 `opt-level=3`、fat LTO、`codegen-units=1`、符号剥离和 mimalloc；本机 Windows 前门二进制从改名前 6.25 MiB 降到 5.85 MiB。
+
 ## 快速开始
 
-临时运行：
+首次安装依赖：
 
 ```powershell
-npx tabbit2api
+.\install.cmd
 ```
 
-全局安装：
+后台启动（Rust 前门，无窗口）：
 
 ```powershell
-npm i -g tabbit2api
-tabbit2api
+.\start.cmd
 ```
 
-如果当前还没有可用的运行时 profile，Tabbit2API 会先打开 Tabbit 登录窗口，并在登录完成后再启动网关。
+停止网关并清理运行时浏览器：
+
+```powershell
+.\stop.cmd
+```
+
+前台运行原 Node 网关（回滚或调试用）：
+
+```powershell
+.\start-bg.node.ps1
+```
+
+如果当前还没有可用的运行时 profile，网关会先打开 Tabbit 登录窗口，并在登录完成后再启动网关。
 
 ## 首次登录和刷新 profile
 
-Tabbit2API 使用独立的本地运行时 profile，不会直接接管正在运行的 Tabbit 窗口。推荐流程：
+Tabbit2API Rust 使用独立的本地运行时 profile，不会直接接管正在运行的 Tabbit 窗口。推荐流程：
 
 1. 先打开官方 Tabbit 客户端并确认网页聊天可用
 2. 关闭所有 Tabbit 窗口
-3. 运行 `tabbit2api login --refresh`
+3. 运行 `node src\cli.js login --refresh`
 4. 在弹出的 Tabbit2API 登录窗口中完成登录
-5. 再运行 `tabbit2api start`
+5. 再运行 `start.cmd`
 
-如果运行态已经跳到 Tabbit 登录页，或接口明确提示登录态不可用，请关闭 Tabbit 后重新执行 `tabbit2api login --refresh`。已登录状态下某个模型返回 `[492]` 时，`tabbit/priority` 会继续尝试当前目录中的其他可用模型，并最终使用 `tabbit/Default` 兜底。
+如果运行态已经跳到 Tabbit 登录页，或接口明确提示登录态不可用，请关闭 Tabbit 后重新执行 `node src\cli.js login --refresh`。已登录状态下某个模型返回 `[492]` 时，`tabbit/priority` 会继续尝试当前目录中的其他可用模型，并最终使用 `tabbit/Default` 兜底。
 
 ## 验证环境
 
 检查本地路径和网关健康状态：
 
 ```powershell
-tabbit2api doctor
+node src\cli.js doctor
 ```
 
-使用默认端口启动网关：
+后台启动网关（Rust 前门）：
 
 ```powershell
-tabbit2api start
+.\start.cmd
 ```
 
 健康检查：
@@ -81,7 +108,7 @@ Windows 会优先使用 `TABBIT_EXECUTABLE`；如果该变量指向已改名的 
 ```powershell
 $env:TABBIT_EXECUTABLE = "D:\Program Files\Tabbit\Application\Tabbit Browser.exe"
 $env:TABBIT_USER_DATA_DIR = "$env:LOCALAPPDATA\Tabbit\User Data"
-tabbit2api doctor
+node src\cli.js doctor
 ```
 
 运行时状态目录默认值：
@@ -95,20 +122,20 @@ Linux 运行态目录: ~/.local/share/tabbit2api
 ## 常用命令
 
 ```powershell
-tabbit2api
-tabbit2api start --port 50125
-tabbit2api login --refresh
-tabbit2api probe
-tabbit2api doctor
+.\start.cmd
+.\stop.cmd
+node src\cli.js login --refresh
+node src\cli.js probe
+node src\cli.js doctor
 ```
 
 ## Windows 后台无窗口运行
 
-仓库根目录提供两个快捷脚本：
+仓库根目录提供几个快捷脚本：
 
-- `start.cmd`：前台运行网关，浏览器以无头模式启动。
-- `start-bg.cmd`：以隐藏窗口方式在后台启动网关，日志写入 `gateway.log` / `gateway.err.log`。
-- `stop.cmd`：停止网关并清理 `tabbit2api` 运行时浏览器进程。
+- `start.cmd`：以隐藏窗口启动 Rust 前门，浏览器以无头模式运行，日志写入 `gateway.log` / `gateway.err.log`。
+- `stop.cmd`：停止监听 50124 的前门，并清理 `tabbit2api` 运行时浏览器和遗留 Node 子进程。
+- `start-bg.node.ps1`：不带 Rust 前门，直接前台运行原 Node 网关（回滚用）。
 
 相关环境变量：
 
@@ -193,7 +220,6 @@ Qoder 中这些模型的 `contextWindow` 声明为 262144（256k）。每个请�
 
 - [API 参考](docs/api.md)
 - [客户端集成](docs/integrations.md)
-- [发布指南](docs/publishing.md)
 - [示例配置](examples/README.md)
 - [贡献说明](CONTRIBUTING.md)
 - [AI/维护者说明](AGENTS.md)

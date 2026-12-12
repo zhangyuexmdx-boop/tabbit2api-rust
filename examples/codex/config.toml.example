@@ -1,15 +1,15 @@
-# Codex Desktop / Codex CLI provider snippet for Tabbit2API.
+# Codex Desktop / Codex CLI provider snippet for Tabbit2API Rust.
 # Copy the provider block into your Codex config.toml, then select the
-# tabbit2api provider as your active model_provider.
+# tabbit2api-rust provider as your active model_provider.
 #
 # Windows: C:\Users\<you>\.codex\config.toml
 # macOS/Linux: ~/.codex/config.toml
 
-model_provider = "tabbit2api"
+model_provider = "tabbit2api-rust"
 model = "tabbit/priority"
 disable_response_storage = true
 
-[model_providers.tabbit2api]
+[model_providers.tabbit2api-rust]
 name = "Tabbit2API Local"
 wire_api = "responses"
 requires_openai_auth = true

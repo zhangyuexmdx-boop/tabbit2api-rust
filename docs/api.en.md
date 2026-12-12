@@ -46,7 +46,7 @@ tabbit/priority
 
 `/health` does not initiate a Tabbit message request and is suitable for a post-startup self-check.
 
-After runtime initialization, the response also includes the current page URL, `isLoginPage`, login bridge status, and the most recent bridge error. `isLoginPage=true` means that the runtime has reached the login page; even if cached state still appears to contain a token, run `tabbit2api login --refresh` again.
+After runtime initialization, the response also includes the current page URL, `isLoginPage`, login bridge status, and the most recent bridge error. `isLoginPage=true` means that the runtime has reached the login page; even if cached state still appears to contain a token, run `tabbit2api-rust login --refresh` again.
 
 Typical response:
 
@@ -77,7 +77,7 @@ Typical response:
 `syncWarnings` contains only relative paths and error codes. It indicates whether login-state files failed to copy because Tabbit was running, a file was locked, or permissions prevented the copy. If entries such as `Default/Network/Cookies` or `Local State` appear, close all Tabbit windows and run:
 
 ```powershell
-tabbit2api login --refresh
+tabbit2api-rust login --refresh
 ```
 
 ## `GET /v1/models`
@@ -160,7 +160,7 @@ Key behavior:
 
 This routing affects only which Tabbit model the local compatibility layer selects; the unified model name shown to clients does not change.
 
-If Tabbit returns `[492] 欢迎使用 Tabbit 浏览器...`, the gateway treats it as a runtime-profile login-state validation failure, not an ordinary model-busy error. Close all Tabbit windows and refresh the login state first. If it still fails after `tabbit2api login --refresh`, use a minimal `POST /v1/responses` request to verify that the gateway can send ordinary text.
+If Tabbit returns `[492] 欢迎使用 Tabbit 浏览器...`, the gateway treats it as a runtime-profile login-state validation failure, not an ordinary model-busy error. Close all Tabbit windows and refresh the login state first. If it still fails after `tabbit2api-rust login --refresh`, use a minimal `POST /v1/responses` request to verify that the gateway can send ordinary text.
 
 If the minimal request works but Codex / Claude Code still fails, inspect the `Prompt diagnostics` in the error. These clients may include hidden system prompts and conversation history, making the actual prompt much longer than the visible messages. When the prompt exceeds 19000 characters, Tabbit2API automatically compresses system, developer, and older history context and keeps the sent length within Tabbit's empirically observed limit of about 20500 characters; the latest user message is never truncated. If it is still too large after safe compression, the endpoint returns `invalid_request`; reduce the current user input, attachment metadata, tool schema, or recent context.
 

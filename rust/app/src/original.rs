@@ -76,7 +76,8 @@ impl Original {
         path: &str,
         headers: &axum::http::HeaderMap,
     ) -> Result<serde_json::Value, String> {
-        self.send_json(axum::http::Method::GET, path, headers, Vec::new()).await
+        self.send_json(axum::http::Method::GET, path, headers, Vec::new())
+            .await
     }
 
     /// Sends `body` to the original and reads its JSON answer.
@@ -86,7 +87,8 @@ impl Original {
         headers: &axum::http::HeaderMap,
         body: Vec<u8>,
     ) -> Result<serde_json::Value, String> {
-        self.send_json(axum::http::Method::POST, path, headers, body).await
+        self.send_json(axum::http::Method::POST, path, headers, body)
+            .await
     }
 
     async fn send_json(
@@ -206,7 +208,10 @@ impl Original {
                 .env("PORT", port.to_string())
                 .env_remove(FALLBACK_LOG)
                 .env_remove(journal::ENV)
-                .stdin(Stdio::null());
+                // The pipe stays open for as long as this process holds the child, and the OS
+                // closes it even on a hard kill, so the original can exit with its parent.
+                .env("TABBIT_PARENT_WATCH", "1")
+                .stdin(Stdio::piped());
             #[cfg(unix)]
             std::os::unix::process::CommandExt::process_group(&mut command, 0);
             #[cfg(unix)]
