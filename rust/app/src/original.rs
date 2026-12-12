@@ -191,7 +191,9 @@ impl Original {
         let client = reqwest::Client::builder()
             .no_proxy()
             .connect_timeout(Duration::from_secs(10))
-            .read_timeout(Duration::from_secs(60))
+            // A thinking-mode session can run for minutes; 60s cut real answers off and surfaced as 502.
+            // This matches the gateway's own TABBIT_SEND_TIMEOUT_MS default (10 minutes).
+            .read_timeout(Duration::from_secs(600))
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("an HTTP client");

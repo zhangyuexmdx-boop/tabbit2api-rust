@@ -1859,7 +1859,37 @@ async function sendUsingPageModule(
         resolveDone(payload);
       };
 
+      let taskModeClicks = 0;
+      const dismissTaskModePrompt = () => {
+        if (taskModeClicks >= 2) {
+          return false;
+        }
+        const latest = collectAssistantText(findLatestAssistant(state.messages));
+        const bodyText = document.body?.innerText || "";
+        if (!/是否启动任务模式/.test(latest) && !/是否启动任务模式/.test(bodyText)) {
+          return false;
+        }
+        const candidates = Array.from(
+          document.querySelectorAll(
+            'button, [role="button"], [data-testid], [class*="option"], [class*="suggest"]',
+          ),
+        );
+        const target = candidates.find((node) => {
+          const label = (node.innerText || node.textContent || "").trim();
+          return label === "直接回答" || label.startsWith("直接回答");
+        });
+        if (!target) {
+          return false;
+        }
+        target.click();
+        taskModeClicks += 1;
+        return true;
+      };
+
       const finishFromState = (source) => {
+        if (dismissTaskModePrompt()) {
+          return false;
+        }
         const assistant = findLatestAssistant(state.messages);
         if (!assistant || assistant.generating) {
           emitDeltaFromAssistant(assistant);
