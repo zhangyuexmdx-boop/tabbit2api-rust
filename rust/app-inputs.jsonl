@@ -1,0 +1,10 @@
+{"name":"health","method":"GET","path":"/health"}
+{"name":"models-openai","method":"GET","path":"/v1/models","headers":{"authorization":"Bearer sk-tabbit-local"}}
+{"name":"models-anthropic","method":"GET","path":"/v1/models","headers":{"authorization":"Bearer sk-tabbit-local","anthropic-version":"2023-06-01"}}
+{"name":"model-get","method":"GET","path":"/v1/models/Default","headers":{"authorization":"Bearer sk-tabbit-local"}}
+{"name":"chat-basic","method":"POST","path":"/v1/chat/completions","headers":{"authorization":"Bearer sk-tabbit-local","content-type":"application/json"},"body":"{\"model\":\"Default\",\"messages\":[{\"role\":\"user\",\"content\":\"hello from the record\"}]}"}
+{"name":"chat-stream","method":"POST","path":"/v1/chat/completions","headers":{"authorization":"Bearer sk-tabbit-local","content-type":"application/json"},"body":"{\"model\":\"Default\",\"stream\":true,\"messages\":[{\"role\":\"user\",\"content\":\"hello from the record\"}]}"}
+{"name":"responses-basic","method":"POST","path":"/v1/responses","headers":{"authorization":"Bearer sk-tabbit-local","content-type":"application/json"},"body":"{\"model\":\"Default\",\"input\":\"hello from the record\"}"}
+{"name":"messages-basic","method":"POST","path":"/v1/messages","headers":{"authorization":"Bearer sk-tabbit-local","anthropic-version":"2023-06-01","content-type":"application/json"},"body":"{\"model\":\"Default\",\"max_tokens\":64,\"messages\":[{\"role\":\"user\",\"content\":\"hello from the record\"}]}"}
+{"name":"count-tokens","method":"POST","path":"/v1/messages/count_tokens","headers":{"authorization":"Bearer sk-tabbit-local","anthropic-version":"2023-06-01","content-type":"application/json"},"body":"{\"model\":\"Default\",\"messages\":[{\"role\":\"user\",\"content\":\"hello from the record\"}]}"}
+{"name":"assistants-create","method":"POST","path":"/v1/assistants","headers":{"authorization":"Bearer sk-tabbit-local","content-type":"application/json"},"body":"{\"model\":\"Default\",\"name\":\"record assistant\"}"}

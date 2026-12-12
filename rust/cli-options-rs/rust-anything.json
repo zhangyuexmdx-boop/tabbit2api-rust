@@ -1,0 +1,30 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/cli-options.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "cli-options-rs",
+  "exports": [
+    {
+      "name": "readPackageVersion",
+      "file": "src/cli-options.js",
+      "line": 46,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "parseCliArgs",
+      "file": "src/cli-options.js",
+      "line": 69,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    }
+  ]
+}

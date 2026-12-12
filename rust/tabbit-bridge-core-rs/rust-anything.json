@@ -1,0 +1,145 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/tabbit-bridge-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "tabbit-bridge-core-rs",
+  "exports": [
+    {
+      "name": "isGatewayModelAllowed",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 31,
+      "params": [
+        {
+          "name": "modelId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "filterAllowedGatewayModels",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 45,
+      "params": [
+        {
+          "name": "models",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeRequestedModelId",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 205,
+      "params": [
+        {
+          "name": "requestedModel",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "toGatewayModelId",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 242,
+      "params": [
+        {
+          "name": "displayName",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildGatewayCatalogBundle",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 302,
+      "params": [
+        {
+          "name": "rawModels",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "priorityRouteAttempts",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 385,
+      "params": [
+        {
+          "name": "catalogBundle",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "classifyAttemptFailure",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 526,
+      "params": [
+        {
+          "name": "result",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "resolveRoutePlan",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 441,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    }
+  ]
+}

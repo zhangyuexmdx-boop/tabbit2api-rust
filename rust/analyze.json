@@ -1,0 +1,2077 @@
+{
+  "schema": "rust-anything/analyze@1",
+  "language": "ts",
+  "summary": {
+    "packages": 1,
+    "source_files": 23,
+    "test_files": 6,
+    "ui_files": 0,
+    "loc": 10684,
+    "units": 23,
+    "ready": 14,
+    "caution": 9,
+    "blocked": 0,
+    "keep": 0,
+    "parse_errors": 0
+  },
+  "packages": [
+    {
+      "name": "tabbit2api",
+      "dir": "",
+      "order": 1,
+      "runtime": "node",
+      "workspace_deps": [],
+      "test_files": 6,
+      "units": [
+        "src/anthropic.js",
+        "src/attachments.js",
+        "src/cli-options.js",
+        "src/cli.js",
+        "src/config-validation.js",
+        "src/config.js",
+        "src/doctor.js",
+        "src/gateway-app.js",
+        "src/gateway.js",
+        "src/http-utils.js",
+        "src/login.js",
+        "src/models.js",
+        "src/openai-assistants.js",
+        "src/openai-chat.js",
+        "src/openai-realtime.js",
+        "src/openai-responses.js",
+        "src/probe.js",
+        "src/profile.js",
+        "src/server-tools.js",
+        "src/session-core.js",
+        "src/tabbit-bridge-core.js",
+        "src/tabbit-session.js",
+        "src/tabbit-web-bridge.js"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "src/anthropic.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/anthropic.js"
+      ],
+      "loc": 165,
+      "wave": 2,
+      "readiness": 88,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "dynamic-regex",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/anthropic.js:13"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "src/anthropic.js:54",
+            "src/anthropic.js:96",
+            "src/anthropic.js:156"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/anthropic.js:9"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/session-core.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "@anthropic-ai/tokenizer"
+      ],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 1.2,
+      "priority": 64,
+      "exports": 4,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "1 npm dependency not in the crate table: check it by hand.",
+        "Imports `src/session-core.js`: port it first, or port them together."
+      ]
+    },
+    {
+      "id": "src/attachments.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/attachments.js"
+      ],
+      "loc": 654,
+      "wave": 0,
+      "readiness": 57,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "src/attachments.js:153",
+            "src/attachments.js:172"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 7,
+          "samples": [
+            "src/attachments.js:629",
+            "src/attachments.js:631",
+            "src/attachments.js:650"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "src/attachments.js:1",
+            "src/attachments.js:2",
+            "src/attachments.js:29"
+          ]
+        },
+        {
+          "risk": "web-apis",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/attachments.js:110",
+            "src/attachments.js:250"
+          ]
+        },
+        {
+          "risk": "class-inheritance",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/attachments.js:75"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 28,
+          "samples": [
+            "src/attachments.js:109",
+            "src/attachments.js:139",
+            "src/attachments.js:161"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 3,
+      "density": 0.8,
+      "priority": 42,
+      "exports": 14,
+      "bridgeable": 12,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "src/cli-options.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/cli-options.js"
+      ],
+      "loc": 142,
+      "wave": 0,
+      "readiness": 90,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 3,
+          "samples": [
+            "src/cli-options.js:131",
+            "src/cli-options.js:144",
+            "src/cli-options.js:160"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/cli-options.js:69"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 6,
+          "samples": [
+            "src/cli-options.js:54",
+            "src/cli-options.js:63",
+            "src/cli-options.js:97"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/cli-options.js:47"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 2,
+      "density": 2.8,
+      "priority": 72,
+      "exports": 2,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/cli.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/cli.js"
+      ],
+      "loc": 70,
+      "wave": 5,
+      "readiness": 95,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/cli.js:40"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 8,
+          "samples": [
+            "src/cli.js:16",
+            "src/cli.js:22",
+            "src/cli.js:25"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/cli.js:40"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/cli-options.js",
+        "src/config.js",
+        "src/doctor.js",
+        "src/gateway.js",
+        "src/login.js",
+        "src/probe.js",
+        "src/profile.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 0,
+      "density": 1.4,
+      "priority": 71,
+      "exports": 2,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/cli-options.js`, `src/config.js`, `src/doctor.js`, `src/gateway.js`, `src/login.js`, `src/probe.js`, `src/profile.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ],
+      "seam": 1
+    },
+    {
+      "id": "src/config-validation.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/config-validation.js"
+      ],
+      "loc": 56,
+      "wave": 0,
+      "readiness": 95,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/config-validation.js:21"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/config-validation.js:18"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 1.8,
+      "priority": 66,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "src/config.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/config.js"
+      ],
+      "loc": 220,
+      "wave": 0,
+      "readiness": 81,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/config.js:45"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 15,
+          "samples": [
+            "src/config.js:26",
+            "src/config.js:94",
+            "src/config.js:97"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/config.js:29"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 7,
+      "density": 0.0,
+      "priority": 65,
+      "exports": 6,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/doctor.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/doctor.js"
+      ],
+      "loc": 162,
+      "wave": 1,
+      "readiness": 92,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 12,
+          "samples": [
+            "src/doctor.js:15",
+            "src/doctor.js:17",
+            "src/doctor.js:41"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/doctor.js:67",
+            "src/doctor.js:114"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/doctor.js:16",
+            "src/doctor.js:42"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/cli-options.js",
+        "src/config.js",
+        "src/profile.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 0.0,
+      "priority": 71,
+      "exports": 2,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `src/cli-options.js`, `src/config.js`, `src/profile.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/gateway-app.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/gateway-app.js"
+      ],
+      "loc": 888,
+      "wave": 3,
+      "readiness": 45,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "src/gateway-app.js:181",
+            "src/gateway-app.js:934"
+          ]
+        },
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/gateway-app.js:180"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 60,
+          "samples": [
+            "src/gateway-app.js:184",
+            "src/gateway-app.js:185",
+            "src/gateway-app.js:188"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 11,
+          "samples": [
+            "src/gateway-app.js:209",
+            "src/gateway-app.js:210",
+            "src/gateway-app.js:211"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/gateway-app.js:266"
+          ]
+        },
+        {
+          "risk": "web-apis",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/gateway-app.js:267"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 10,
+          "samples": [
+            "src/gateway-app.js:333",
+            "src/gateway-app.js:341",
+            "src/gateway-app.js:350"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 4,
+          "samples": [
+            "src/gateway-app.js:353",
+            "src/gateway-app.js:458",
+            "src/gateway-app.js:499"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "src/gateway-app.js:191",
+            "src/gateway-app.js:456",
+            "src/gateway-app.js:459"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/gateway-app.js:191",
+            "src/gateway-app.js:459"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/anthropic.js",
+        "src/config-validation.js",
+        "src/http-utils.js",
+        "src/models.js",
+        "src/openai-assistants.js",
+        "src/openai-chat.js",
+        "src/openai-responses.js",
+        "src/server-tools.js",
+        "src/session-core.js",
+        "src/tabbit-web-bridge.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 1,
+      "density": 0.2,
+      "priority": 43,
+      "exports": 2,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/anthropic.js`, `src/config-validation.js`, `src/http-utils.js`, `src/models.js`, `src/openai-assistants.js`, `src/openai-chat.js`, `src/openai-responses.js`, `src/server-tools.js`, `src/session-core.js`, `src/tabbit-web-bridge.js`: port them first, or port them together.",
+        "2 test files import it directly."
+      ]
+    },
+    {
+      "id": "src/gateway.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/gateway.js"
+      ],
+      "loc": 59,
+      "wave": 4,
+      "readiness": 98,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "src/gateway.js:24",
+            "src/gateway.js:25",
+            "src/gateway.js:26"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/gateway.js:47",
+            "src/gateway.js:49"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/gateway.js:48"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/config-validation.js",
+        "src/gateway-app.js",
+        "src/openai-realtime.js",
+        "src/server-tools.js",
+        "src/session-core.js",
+        "src/tabbit-web-bridge.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 1.7,
+      "priority": 75,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `src/config-validation.js`, `src/gateway-app.js`, `src/openai-realtime.js`, `src/server-tools.js`, `src/session-core.js`, `src/tabbit-web-bridge.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/http-utils.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/http-utils.js"
+      ],
+      "loc": 115,
+      "wave": 0,
+      "readiness": 88,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/http-utils.js:32"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/http-utils.js:2"
+          ]
+        },
+        {
+          "risk": "web-apis",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/http-utils.js:53"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/http-utils.js:9",
+            "src/http-utils.js:23"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/http-utils.js:8"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 2,
+      "density": 0.0,
+      "priority": 62,
+      "exports": 10,
+      "bridgeable": 6,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "src/login.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/login.js"
+      ],
+      "loc": 103,
+      "wave": 2,
+      "readiness": 95,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 14,
+          "samples": [
+            "src/login.js:11",
+            "src/login.js:12",
+            "src/login.js:15"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "src/login.js:58",
+            "src/login.js:83",
+            "src/login.js:98"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/login.js:48",
+            "src/login.js:49"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/config.js",
+        "src/profile.js",
+        "src/tabbit-session.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 1.9,
+      "priority": 76,
+      "exports": 2,
+      "bridgeable": 2,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/config.js`, `src/profile.js`, `src/tabbit-session.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/models.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/models.js"
+      ],
+      "loc": 61,
+      "wave": 0,
+      "readiness": 99,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [],
+      "risks": [
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/models.js:9"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 0.0,
+      "priority": 65,
+      "exports": 5,
+      "bridgeable": 5,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "src/openai-assistants.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/openai-assistants.js"
+      ],
+      "loc": 567,
+      "wave": 2,
+      "readiness": 66,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/openai-assistants.js:37"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 63,
+          "samples": [
+            "src/openai-assistants.js:155",
+            "src/openai-assistants.js:161",
+            "src/openai-assistants.js:174"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 6,
+          "samples": [
+            "src/openai-assistants.js:222",
+            "src/openai-assistants.js:319",
+            "src/openai-assistants.js:324"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/openai-assistants.js:16"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 6,
+          "samples": [
+            "src/openai-assistants.js:16",
+            "src/openai-assistants.js:110",
+            "src/openai-assistants.js:162"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/openai-assistants.js:160",
+            "src/openai-assistants.js:165"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/openai-assistants.js:8",
+            "src/openai-assistants.js:12"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/config.js",
+        "src/openai-chat.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 1.2,
+      "priority": 60,
+      "exports": 3,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/config.js`, `src/openai-chat.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/openai-chat.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/openai-chat.js"
+      ],
+      "loc": 336,
+      "wave": 1,
+      "readiness": 87,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/openai-chat.js:297"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/openai-chat.js:12"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "src/openai-chat.js:12",
+            "src/openai-chat.js:97",
+            "src/openai-chat.js:241"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 3,
+          "samples": [
+            "src/openai-chat.js:8",
+            "src/openai-chat.js:277",
+            "src/openai-chat.js:308"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/openai-chat.js:96"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/attachments.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 2,
+      "fan_in": 3,
+      "density": 0.6,
+      "priority": 70,
+      "exports": 3,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/attachments.js`: port it first, or port them together.",
+        "2 test files import it directly."
+      ]
+    },
+    {
+      "id": "src/openai-realtime.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/openai-realtime.js"
+      ],
+      "loc": 307,
+      "wave": 2,
+      "readiness": 85,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/openai-realtime.js:65"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/openai-realtime.js:135",
+            "src/openai-realtime.js:246"
+          ]
+        },
+        {
+          "risk": "web-apis",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/openai-realtime.js:104",
+            "src/openai-realtime.js:125"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/openai-realtime.js:99"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/openai-realtime.js:137",
+            "src/openai-realtime.js:245"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/openai-realtime.js:20",
+            "src/openai-realtime.js:138"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 2,
+          "samples": [
+            "src/openai-realtime.js:7",
+            "src/openai-realtime.js:11"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/http-utils.js",
+        "src/openai-chat.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "ws"
+      ],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 0.3,
+      "priority": 68,
+      "exports": 1,
+      "bridgeable": 0,
+      "parse_errors": 0,
+      "notes": [
+        "Every export is JS-shaped (functions, plugin objects, iterators): porting the logic means adding a data-only function, an API change.",
+        "Imports `src/http-utils.js`, `src/openai-chat.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/openai-responses.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/openai-responses.js"
+      ],
+      "loc": 281,
+      "wave": 0,
+      "readiness": 83,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/openai-responses.js:223"
+          ]
+        },
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/openai-responses.js:123"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/openai-responses.js:313"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 4,
+          "samples": [
+            "src/openai-responses.js:3",
+            "src/openai-responses.js:75",
+            "src/openai-responses.js:77"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/openai-responses.js:119"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 1.4,
+      "priority": 61,
+      "exports": 4,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit."
+      ]
+    },
+    {
+      "id": "src/probe.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/probe.js"
+      ],
+      "loc": 80,
+      "wave": 2,
+      "readiness": 85,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node",
+        "browser"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 1,
+          "samples": [
+            "src/probe.js:35"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 13,
+          "samples": [
+            "src/probe.js:15",
+            "src/probe.js:16",
+            "src/probe.js:25"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/probe.js:36"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/probe.js:52"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/probe.js:60"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/config.js",
+        "src/profile.js",
+        "src/tabbit-session.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 0,
+      "fan_in": 1,
+      "density": 1.3,
+      "priority": 60,
+      "exports": 2,
+      "bridgeable": 2,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/config.js`, `src/profile.js`, `src/tabbit-session.js`: port them first, or port them together."
+      ]
+    },
+    {
+      "id": "src/profile.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/profile.js"
+      ],
+      "loc": 172,
+      "wave": 0,
+      "readiness": 83,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 23,
+          "samples": [
+            "src/profile.js:71",
+            "src/profile.js:77",
+            "src/profile.js:79"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/profile.js:4",
+            "src/profile.js:20"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 6,
+          "samples": [
+            "src/profile.js:92",
+            "src/profile.js:102",
+            "src/profile.js:111"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 5,
+      "density": 1.7,
+      "priority": 70,
+      "exports": 2,
+      "bridgeable": 1,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/server-tools.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/server-tools.js"
+      ],
+      "loc": 313,
+      "wave": 0,
+      "readiness": 60,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 10,
+          "samples": [
+            "src/server-tools.js:11",
+            "src/server-tools.js:12",
+            "src/server-tools.js:13"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 3,
+          "samples": [
+            "src/server-tools.js:65",
+            "src/server-tools.js:158",
+            "src/server-tools.js:159"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 16,
+          "samples": [
+            "src/server-tools.js:126",
+            "src/server-tools.js:144",
+            "src/server-tools.js:157"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "src/server-tools.js:214",
+            "src/server-tools.js:233",
+            "src/server-tools.js:262"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 11,
+          "samples": [
+            "src/server-tools.js:135",
+            "src/server-tools.js:154",
+            "src/server-tools.js:177"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/server-tools.js:215"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 2,
+      "density": 1.3,
+      "priority": 56,
+      "exports": 4,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/session-core.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/session-core.js"
+      ],
+      "loc": 2645,
+      "wave": 1,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 37,
+          "samples": [
+            "src/session-core.js:1193",
+            "src/session-core.js:1197",
+            "src/session-core.js:1200"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 27,
+          "samples": [
+            "src/session-core.js:32",
+            "src/session-core.js:279",
+            "src/session-core.js:350"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 20,
+          "samples": [
+            "src/session-core.js:69",
+            "src/session-core.js:72",
+            "src/session-core.js:75"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 14,
+          "samples": [
+            "src/session-core.js:136",
+            "src/session-core.js:2195",
+            "src/session-core.js:2226"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 13,
+          "samples": [
+            "src/session-core.js:107",
+            "src/session-core.js:131",
+            "src/session-core.js:180"
+          ]
+        },
+        {
+          "risk": "dynamic-typing",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "src/session-core.js:62",
+            "src/session-core.js:888"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 21,
+          "samples": [
+            "src/session-core.js:28",
+            "src/session-core.js:156",
+            "src/session-core.js:177"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 17,
+          "samples": [
+            "src/session-core.js:62",
+            "src/session-core.js:66",
+            "src/session-core.js:164"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 4,
+          "samples": [
+            "src/session-core.js:15",
+            "src/session-core.js:179",
+            "src/session-core.js:303"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/attachments.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "@anthropic-ai/tokenizer"
+      ],
+      "direct_tests": 2,
+      "fan_in": 3,
+      "density": 2.4,
+      "priority": 23,
+      "exports": 9,
+      "bridgeable": 8,
+      "parse_errors": 0,
+      "notes": [
+        "1 npm dependency not in the crate table: check it by hand.",
+        "Imports `src/attachments.js`: port it first, or port them together.",
+        "2 test files import it directly."
+      ]
+    },
+    {
+      "id": "src/tabbit-bridge-core.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/tabbit-bridge-core.js"
+      ],
+      "loc": 487,
+      "wave": 0,
+      "readiness": 52,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 54,
+          "samples": [
+            "src/tabbit-bridge-core.js:84",
+            "src/tabbit-bridge-core.js:85",
+            "src/tabbit-bridge-core.js:86"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 4,
+          "samples": [
+            "src/tabbit-bridge-core.js:28",
+            "src/tabbit-bridge-core.js:217",
+            "src/tabbit-bridge-core.js:485"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 9,
+          "samples": [
+            "src/tabbit-bridge-core.js:19",
+            "src/tabbit-bridge-core.js:70",
+            "src/tabbit-bridge-core.js:74"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/tabbit-bridge-core.js:12",
+            "src/tabbit-bridge-core.js:455"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/tabbit-bridge-core.js:161"
+          ]
+        }
+      ],
+      "internal_deps": [],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 1,
+      "density": 1.8,
+      "priority": 53,
+      "exports": 8,
+      "bridgeable": 7,
+      "parse_errors": 0,
+      "notes": [
+        "58 places use constructs of high risk (string offsets, regex features, hash order, ...): port it with care, or in smaller pieces.",
+        "Leaf: imports no other unit.",
+        "1 test file imports it directly."
+      ]
+    },
+    {
+      "id": "src/tabbit-session.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/tabbit-session.js"
+      ],
+      "loc": 136,
+      "wave": 1,
+      "readiness": 76,
+      "status": "ready",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node",
+        "browser"
+      ],
+      "risks": [
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 2,
+          "samples": [
+            "src/tabbit-session.js:79",
+            "src/tabbit-session.js:92"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 20,
+          "samples": [
+            "src/tabbit-session.js:33",
+            "src/tabbit-session.js:50",
+            "src/tabbit-session.js:61"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 2,
+          "samples": [
+            "src/tabbit-session.js:29",
+            "src/tabbit-session.js:45"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/tabbit-session.js:131"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 1,
+          "samples": [
+            "src/tabbit-session.js:112"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/config.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [
+        "playwright"
+      ],
+      "direct_tests": 0,
+      "fan_in": 3,
+      "density": 2.2,
+      "priority": 57,
+      "exports": 5,
+      "bridgeable": 3,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/config.js`: port it first, or port them together."
+      ]
+    },
+    {
+      "id": "src/tabbit-web-bridge.js",
+      "package": "tabbit2api",
+      "files": [
+        "src/tabbit-web-bridge.js"
+      ],
+      "loc": 2665,
+      "wave": 2,
+      "readiness": 0,
+      "status": "caution",
+      "bridge": "napi-rs",
+      "platforms": [
+        "node",
+        "browser"
+      ],
+      "risks": [
+        {
+          "risk": "regex-syntax",
+          "severity": "high",
+          "count": 24,
+          "samples": [
+            "src/tabbit-web-bridge.js:93",
+            "src/tabbit-web-bridge.js:97",
+            "src/tabbit-web-bridge.js:276"
+          ]
+        },
+        {
+          "risk": "string-offsets",
+          "severity": "high",
+          "count": 19,
+          "samples": [
+            "src/tabbit-web-bridge.js:169",
+            "src/tabbit-web-bridge.js:221",
+            "src/tabbit-web-bridge.js:716"
+          ]
+        },
+        {
+          "risk": "async",
+          "severity": "medium",
+          "count": 158,
+          "samples": [
+            "src/tabbit-web-bridge.js:101",
+            "src/tabbit-web-bridge.js:116",
+            "src/tabbit-web-bridge.js:139"
+          ]
+        },
+        {
+          "risk": "shared-state",
+          "severity": "medium",
+          "count": 45,
+          "samples": [
+            "src/tabbit-web-bridge.js:26",
+            "src/tabbit-web-bridge.js:27",
+            "src/tabbit-web-bridge.js:29"
+          ]
+        },
+        {
+          "risk": "ordered-collections",
+          "severity": "medium",
+          "count": 4,
+          "samples": [
+            "src/tabbit-web-bridge.js:1396",
+            "src/tabbit-web-bridge.js:1406",
+            "src/tabbit-web-bridge.js:1441"
+          ]
+        },
+        {
+          "risk": "web-apis",
+          "severity": "medium",
+          "count": 3,
+          "samples": [
+            "src/tabbit-web-bridge.js:713",
+            "src/tabbit-web-bridge.js:1320",
+            "src/tabbit-web-bridge.js:2373"
+          ]
+        },
+        {
+          "risk": "reflection",
+          "severity": "medium",
+          "count": 1,
+          "samples": [
+            "src/tabbit-web-bridge.js:1285"
+          ]
+        },
+        {
+          "risk": "exceptions",
+          "severity": "low",
+          "count": 63,
+          "samples": [
+            "src/tabbit-web-bridge.js:138",
+            "src/tabbit-web-bridge.js:261",
+            "src/tabbit-web-bridge.js:282"
+          ]
+        },
+        {
+          "risk": "clock-and-random",
+          "severity": "low",
+          "count": 27,
+          "samples": [
+            "src/tabbit-web-bridge.js:46",
+            "src/tabbit-web-bridge.js:74",
+            "src/tabbit-web-bridge.js:133"
+          ]
+        },
+        {
+          "risk": "json",
+          "severity": "low",
+          "count": 6,
+          "samples": [
+            "src/tabbit-web-bridge.js:1305",
+            "src/tabbit-web-bridge.js:1810",
+            "src/tabbit-web-bridge.js:2113"
+          ]
+        },
+        {
+          "risk": "number-semantics",
+          "severity": "low",
+          "count": 5,
+          "samples": [
+            "src/tabbit-web-bridge.js:64",
+            "src/tabbit-web-bridge.js:133",
+            "src/tabbit-web-bridge.js:252"
+          ]
+        }
+      ],
+      "internal_deps": [
+        "src/attachments.js",
+        "src/config.js",
+        "src/profile.js",
+        "src/tabbit-bridge-core.js",
+        "src/tabbit-session.js"
+      ],
+      "workspace_deps": [],
+      "external_deps": [],
+      "direct_tests": 1,
+      "fan_in": 2,
+      "density": 1.6,
+      "priority": 22,
+      "exports": 12,
+      "bridgeable": 10,
+      "parse_errors": 0,
+      "notes": [
+        "Imports `src/attachments.js`, `src/config.js`, `src/profile.js`, `src/tabbit-bridge-core.js`, `src/tabbit-session.js`: port them first, or port them together.",
+        "1 test file imports it directly."
+      ]
+    }
+  ],
+  "start_here": [
+    "src/cli.js",
+    "src/login.js",
+    "src/cli-options.js",
+    "src/openai-chat.js",
+    "src/profile.js",
+    "src/models.js",
+    "src/anthropic.js",
+    "src/http-utils.js",
+    "src/openai-responses.js",
+    "src/probe.js"
+  ],
+  "dependencies": [
+    {
+      "name": "@anthropic-ai/tokenizer",
+      "used_by": 2,
+      "crates": null,
+      "fit": "unknown",
+      "note": ""
+    },
+    {
+      "name": "playwright",
+      "used_by": 1,
+      "crates": "chromiumoxide",
+      "fit": "partial",
+      "note": "drives Chrome over CDP; the page API differs"
+    },
+    {
+      "name": "ws",
+      "used_by": 1,
+      "crates": "tokio-tungstenite",
+      "fit": "good",
+      "note": ""
+    }
+  ],
+  "scope": {
+    "mode": "published",
+    "planned_files": 23,
+    "packages": [
+      {
+        "name": "tabbit2api",
+        "published": true,
+        "entries": [
+          "src/cli.js"
+        ],
+        "entries_from": [
+          "package.json"
+        ],
+        "planned": "from its entries"
+      }
+    ],
+    "left_out": [
+      {
+        "reason": "not-reached",
+        "what": "tabbit2api",
+        "files": 16,
+        "units": 16,
+        "samples": [
+          "add-qoder-provider.mjs",
+          "dev-stress.mjs",
+          "dev-thinking-set.mjs",
+          "dev-thinking-test.mjs",
+          "dev-tool.mjs"
+        ]
+      }
+    ]
+  },
+  "seam": [
+    {
+      "package": "tabbit2api",
+      "name": "main",
+      "kind": "function",
+      "at": "src/cli.js:40",
+      "unit": "src/cli.js",
+      "bridgeable": false,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "package": "tabbit2api",
+      "name": "runStart",
+      "kind": "function",
+      "at": "src/cli.js:16",
+      "unit": "src/cli.js",
+      "bridgeable": true
+    }
+  ],
+  "next": [
+    {
+      "about": "src/cli.js",
+      "why": "Pick 1 of 10: priority 71, readiness 95, 70 lines, status ready, defines 1 public export of `tabbit2api` that can cross the bridge.",
+      "undecided": [
+        "1 of 2 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ],
+      "look_at": [
+        "src/cli.js:40"
+      ]
+    },
+    {
+      "about": "src/login.js",
+      "why": "Pick 2 of 10: priority 76, readiness 95, 103 lines, status ready."
+    },
+    {
+      "about": "src/cli-options.js",
+      "why": "Pick 3 of 10: priority 72, readiness 90, 142 lines, status ready.",
+      "undecided": [
+        "Within 2 priority points of `src/openai-chat.js`: the scores do not tell them apart. Ask which the user needs first.",
+        "1 of 2 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ],
+      "look_at": [
+        "src/cli-options.js:131",
+        "src/cli-options.js:144",
+        "src/cli-options.js:160"
+      ]
+    },
+    {
+      "about": "src/openai-chat.js",
+      "why": "Pick 4 of 10: priority 70, readiness 87, 336 lines, status ready.",
+      "undecided": [
+        "Ties with `src/profile.js` on priority; it comes first by its higher readiness. If the user needs `src/profile.js` sooner, take that one first."
+      ],
+      "look_at": [
+        "src/openai-chat.js:297"
+      ]
+    },
+    {
+      "about": "src/profile.js",
+      "why": "Pick 5 of 10: priority 70, readiness 83, 172 lines, status ready.",
+      "undecided": [
+        "1 of 2 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ]
+    },
+    {
+      "about": "src/models.js",
+      "why": "Pick 6 of 10: priority 65, readiness 99, 61 lines, status ready.",
+      "undecided": [
+        "Within 1 priority points of `src/anthropic.js`: the scores do not tell them apart. Ask which the user needs first."
+      ]
+    },
+    {
+      "about": "src/anthropic.js",
+      "why": "Pick 7 of 10: priority 64, readiness 88, 165 lines, status ready.",
+      "undecided": [
+        "Within 2 priority points of `src/http-utils.js`: the scores do not tell them apart. Ask which the user needs first.",
+        "No Rust crate is known for `@anthropic-ai/tokenizer`: find one, or port it first.",
+        "1 of 4 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ],
+      "look_at": [
+        "src/anthropic.js:13"
+      ]
+    },
+    {
+      "about": "src/http-utils.js",
+      "why": "Pick 8 of 10: priority 62, readiness 88, 115 lines, status ready.",
+      "undecided": [
+        "Within 1 priority points of `src/openai-responses.js`: the scores do not tell them apart. Ask which the user needs first.",
+        "4 of 10 exports cannot cross the bridge as declared: `bridge` keeps them in the original and says why."
+      ],
+      "look_at": [
+        "src/http-utils.js:32"
+      ]
+    },
+    {
+      "about": "src/openai-responses.js",
+      "why": "Pick 9 of 10: priority 61, readiness 83, 281 lines, status ready.",
+      "undecided": [
+        "Within 1 priority points of `src/probe.js`: the scores do not tell them apart. Ask which the user needs first.",
+        "1 of 4 exports cannot cross the bridge as declared: `bridge` keeps it in the original and says why."
+      ],
+      "look_at": [
+        "src/openai-responses.js:223",
+        "src/openai-responses.js:123"
+      ]
+    },
+    {
+      "about": "src/probe.js",
+      "why": "Pick 10 of 10: priority 60, readiness 85, 80 lines, status ready.",
+      "look_at": [
+        "src/probe.js:35"
+      ]
+    },
+    {
+      "about": "seam",
+      "why": "`main` is public API of `tabbit2api` but cannot cross the bridge as declared: reads the environment (`process.env`): the recording would hold this machine's value.",
+      "undecided": [
+        "Which data-only function to bridge in its place: one that takes plain values (strings, numbers, plain objects) and calls it. Agree on its signature with the user."
+      ],
+      "look_at": [
+        "src/cli.js:40"
+      ]
+    },
+    {
+      "about": "scope",
+      "why": "16 files of `tabbit2api` are left out: its entries do not import them.",
+      "undecided": [
+        "Whether they are loaded at run time (plugins, `require` by a computed name): if so, plan them with `--include`."
+      ],
+      "look_at": [
+        "add-qoder-provider.mjs",
+        "dev-stress.mjs",
+        "dev-thinking-set.mjs",
+        "dev-thinking-test.mjs",
+        "dev-tool.mjs"
+      ]
+    }
+  ]
+}

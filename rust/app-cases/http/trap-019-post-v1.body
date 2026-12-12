@@ -1,0 +1,1 @@
+{"id":"asst_[..]","object":"assistant","created_at":[..],"name":null,"description":null,"model":"tabbit/priority","instructions":null,"tools":[],"tool_resources":{},"metadata":{},"temperature":1,"top_p":1,"response_format":"auto"}

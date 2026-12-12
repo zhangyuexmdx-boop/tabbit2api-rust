@@ -1,0 +1,91 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-12T15:01:13Z",
+  "port": "0d00fa04166a2d2d",
+  "crate_name": "tabbit-bridge-core-rs",
+  "unit": "src/tabbit-bridge-core.js",
+  "language": "TypeScript/JavaScript",
+  "language_id": "ts",
+  "functions": [
+    "isGatewayModelAllowed",
+    "filterAllowedGatewayModels",
+    "normalizeRequestedModelId",
+    "toGatewayModelId",
+    "buildGatewayCatalogBundle",
+    "priorityRouteAttempts",
+    "classifyAttemptFailure"
+  ],
+  "cases": 147,
+  "matched": 147,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 31 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 0.20663628331498748,
+  "bench": [
+    {
+      "fn": "isGatewayModelAllowed",
+      "cases": 22,
+      "original_ns": 2179.7077922077924,
+      "rust_ns": 2473.0784449500447,
+      "speedup": 0.8813743036168922
+    },
+    {
+      "fn": "filterAllowedGatewayModels",
+      "cases": 14,
+      "original_ns": 30760.58371735791,
+      "rust_ns": 36263.99564902103,
+      "speedup": 0.8482403322312418
+    },
+    {
+      "fn": "normalizeRequestedModelId",
+      "cases": 25,
+      "original_ns": 99.83223310663256,
+      "rust_ns": 1450.3531544597533,
+      "speedup": 0.06883305131557381
+    },
+    {
+      "fn": "toGatewayModelId",
+      "cases": 22,
+      "original_ns": 75.70351096865431,
+      "rust_ns": 1189.8478304838723,
+      "speedup": 0.06362453166626203
+    },
+    {
+      "fn": "buildGatewayCatalogBundle",
+      "cases": 20,
+      "original_ns": 42900.641025640994,
+      "rust_ns": 284814.02777777775,
+      "speedup": 0.15062685416293342
+    },
+    {
+      "fn": "priorityRouteAttempts",
+      "cases": 19,
+      "original_ns": 43693.16444638575,
+      "rust_ns": 190951.87969924795,
+      "speedup": 0.22881767131699954
+    },
+    {
+      "fn": "classifyAttemptFailure",
+      "cases": 25,
+      "original_ns": 4402.382838283826,
+      "rust_ns": 30884.076923076955,
+      "speedup": 0.14254539157018845
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": false,
+  "end_state": null,
+  "kept": [
+    {
+      "name": "resolveRoutePlan",
+      "file": "src/tabbit-bridge-core.js",
+      "line": 441,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    }
+  ],
+  "machine": "x86_64, 36 cores, Windows",
+  "markdown": "C:\\Users\\Administrator\\tools\\tabbit2api\\rust\\tabbit-bridge-core-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\Administrator\\tools\\tabbit2api\\rust\\tabbit-bridge-core-rs\\report\\card.svg"
+}

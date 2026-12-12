@@ -1,0 +1,247 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/attachments.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "attachments-rs",
+  "exports": [
+    {
+      "name": "normalizeAttachmentCandidate",
+      "file": "src/attachments.js",
+      "line": 274,
+      "params": [
+        {
+          "name": "candidate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeOpenAiAttachmentPart",
+      "file": "src/attachments.js",
+      "line": 428,
+      "params": [
+        {
+          "name": "part",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isOpenAiAttachmentPart",
+      "file": "src/attachments.js",
+      "line": 471,
+      "params": [
+        {
+          "name": "part",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeChatAttachmentPart",
+      "file": "src/attachments.js",
+      "line": 484,
+      "params": [
+        {
+          "name": "part",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeAnthropicAttachmentBlock",
+      "file": "src/attachments.js",
+      "line": 488,
+      "params": [
+        {
+          "name": "block",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "collectOpenAiAttachments",
+      "file": "src/attachments.js",
+      "line": 561,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "collectChatAttachments",
+      "file": "src/attachments.js",
+      "line": 565,
+      "params": [
+        {
+          "name": "messages",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "collectAnthropicAttachments",
+      "file": "src/attachments.js",
+      "line": 573,
+      "params": [
+        {
+          "name": "messages",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAnthropicAttachmentBlock",
+      "file": "src/attachments.js",
+      "line": 581,
+      "params": [
+        {
+          "name": "block",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateAttachmentSet",
+      "file": "src/attachments.js",
+      "line": 590,
+      "params": [
+        {
+          "name": "attachments",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "materializeAttachmentsForUpload",
+      "file": "src/attachments.js",
+      "line": 675,
+      "params": [
+        {
+          "name": "attachments",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "arg1",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "summarizeAttachmentsForPrompt",
+      "file": "src/attachments.js",
+      "line": 747,
+      "params": [
+        {
+          "name": "attachments",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "AttachmentValidationError",
+      "file": "src/attachments.js",
+      "line": 75,
+      "reason": "class: extends another class"
+    },
+    {
+      "name": "isAttachmentValidationError",
+      "file": "src/attachments.js",
+      "line": 84,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    }
+  ]
+}

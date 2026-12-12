@@ -1,0 +1,60 @@
+{"fn": "extractPrompt", "args": [{"input": "hello world"}]}
+{"fn": "extractPrompt", "args": [{"input": "   padded\t\n  "}]}
+{"fn": "extractPrompt", "args": [{"input": ""}]}
+{"fn": "extractPrompt", "args": [{"input": []}]}
+{"fn": "extractPrompt", "args": [{}]}
+{"fn": "extractPrompt", "args": [null]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "text", "text": "alpha"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_image", "image_url": {"url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=="}, "detail": "auto"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_file", "filename": "report.pdf", "file_id": "file_abc123"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_file", "filename": "page.html", "content": "<p>hi</p>"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_file", "filename": "https://example.test/a.pdf", "content": "https://example.test/a.pdf"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AAQSkZJRg=="}}, {"type": "text", "text": "what is this?"}]}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"role": "system", "content": "you are terse"}, {"role": "user", "content": [{"type": "text", "text": "summarize"}]}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "text", "text": "question"}, {"role": "tool", "tool_use_id": "tu_1", "content": "tool result"}], "tools": [{"type": "function", "name": "search", "parameters": {"type": "object"}}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"text": {"nested": "x"}, "content": 123}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"text": null, "content": {"deeper": {"text": "deep"}}}]}]}
+{"fn": "extractPrompt", "args": [{"input": [null, true, 0, "ok", false, "", "  "]}]}
+{"fn": "extractPrompt", "args": [{"input": [["a", "b"], {"content": ["c", {"text": "d"}]}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"text": "t", "content": "c"}]}]}
+{"fn": "extractPrompt", "args": ["plain string"]}
+{"fn": "extractPrompt", "args": [42]}
+{"fn": "extractPrompt", "args": [true]}
+{"fn": "extractPrompt", "args": [{"input": {"$undefined": true}}]}
+{"fn": "extractPrompt", "args": [{"input": {"$utf16": [104, 105, 55360, 33]}}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "text", "text": {"$utf16": [97, 55357]}}]}]}
+{"fn": "extractPrompt", "args": [{"input": {"$num": "NaN"}}]}
+{"fn": "extractPrompt", "args": [{"input": [{"text": {"$num": "-0"}, "content": {"$undefined": true}}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_file", "filename": "x.pdf", "content": {"$undefined": true}}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "input_text", "text": "\u00e9t\u00e9 \u4f60\u597d \ud83d\ude00"}]}]}
+{"fn": "extractPrompt", "args": [{"input": [{"type": "text", "text": "a\u00a0b"}]}]}
+{"fn": "buildTextResponse", "args": [{}, "hello", "gpt-4o"]}
+{"fn": "buildTextResponse", "args": [{"instructions": "be terse", "temperature": 0, "top_p": 0.5, "store": true, "user": "u_1", "metadata": {"k": "v"}, "previous_response_id": "resp_prev", "reasoning": {"effort": "high"}, "truncation": "auto", "max_output_tokens": 512, "tool_choice": "none", "tools": [{"type": "function", "name": "search"}]}, "ok", "gpt-4o"]}
+{"fn": "buildTextResponse", "args": [{"input": "ignored"}, "", "m"]}
+{"fn": "buildTextResponse", "args": [null, "text", null]}
+{"fn": "buildTextResponse", "args": ["body", "text", "model"]}
+{"fn": "buildTextResponse", "args": [{"temperature": null, "top_p": null, "store": null, "instructions": null, "metadata": null, "tools": null, "tool_choice": null, "truncation": null, "user": null, "previous_response_id": null, "max_output_tokens": null, "reasoning": null}, "t", "m"]}
+{"fn": "buildTextResponse", "args": [{"reasoning": {"effort": null}}, "t", "m"]}
+{"fn": "buildTextResponse", "args": [{"instructions": {"deep": true}}, "t", "m"]}
+{"fn": "buildTextResponse", "args": [{}, {"type": "text", "text": "x"}, "m"]}
+{"fn": "buildTextResponse", "args": [{}, null, "m"]}
+{"fn": "buildTextResponse", "args": [{}, 0, 0]}
+{"fn": "buildTextResponse", "args": [{}, true, true]}
+{"fn": "buildTextResponse", "args": [{}, "\u00e9t\u00e9 \u4f60\u597d\n\ud83d\ude00", "m"]}
+{"fn": "buildTextResponse", "args": [{"text": {"format": {"type": "json_object"}}}, "t", "m"]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": "x"}, "gpt-4o", {}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": "x"}, "gpt-4o", {"preopened": true}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": "x"}, "gpt-4o", {"preopened": false}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {}, "gpt-4o", null]}
+{"fn": "createTextResponseStream", "args": [null, null, null, null]}
+{"fn": "createTextResponseStream", "args": [true, true, true, true]}
+{"fn": "createTextResponseStream", "args": [0, 0, 0, 0]}
+{"fn": "createTextResponseStream", "args": ["res", "body", "model"]}
+{"fn": "createTextResponseStream", "args": [{}, {"instructions": "be terse", "store": true, "temperature": 0.5, "metadata": {"a": 1}}, "m", {"preopened": true}]}
+{"fn": "createTextResponseStream", "args": [{}, {"input": [{"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgo="}]}, "m", {"preopened": false}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200, "headersSent": true}, {"input": [{"type": "input_file", "filename": "a.pdf", "content": "text"}]}, "m"]}
+{"fn": "createTextResponseStream", "args": [[], [], [], []]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": ""}, "m", {}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": "x"}, "m", {"preopened": null}]}
+{"fn": "createTextResponseStream", "args": [{"statusCode": 200}, {"input": "x"}, "m", {"preopened": 0}]}

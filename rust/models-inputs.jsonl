@@ -1,0 +1,38 @@
+{"fn":"resolveAnthropicModelAlias","args":["tabbit/priority"]}
+{"fn":"resolveAnthropicModelAlias","args":[" tabbit/priority "]}
+{"fn":"resolveAnthropicModelAlias","args":["tabbit/Default"]}
+{"fn":"resolveAnthropicModelAlias","args":[""]}
+{"fn":"resolveAnthropicModelAlias","args":["   "]}
+{"fn":"resolveAnthropicModelAlias","args":[null]}
+{"fn":"resolveAnthropicModelAlias","args":[42]}
+{"fn":"resolveAnthropicModelAlias","args":[{}]}
+{"fn":"resolveAnthropicModelAlias","args":[["tabbit/priority"]]}
+{"fn":"normalizeAnthropicRequestedModel","args":["tabbit/priority"]}
+{"fn":"normalizeAnthropicRequestedModel","args":[" tabbit/priority "]}
+{"fn":"normalizeAnthropicRequestedModel","args":["tabbit/Default"]}
+{"fn":"normalizeAnthropicRequestedModel","args":[""]}
+{"fn":"normalizeAnthropicRequestedModel","args":[null]}
+{"fn":"normalizeAnthropicRequestedModel","args":[0]}
+{"fn":"normalizeAnthropicRequestedModel","args":[true]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/priority","displayName":"priority","tabbit_display_name":"priority","selectedModel":null,"supports_tools":true,"available_in_tabbit_catalog":true}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/priority","displayName":"priority","selectedModel":"Claude-Sonnet-4.6","supports_tools":true,"priority_group":"virtual","priority_rank":0,"model_access_type":"virtual_priority"}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/priority","selectedModel":"","priority_group":"","priority_rank":null}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/Default","supports_images":"yes","supports_tools":0,"support_thinking":""}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/GLM-5.3-Flash","priority_rank":3,"supports_images":1}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{"id":"tabbit/MiniMax-M4","tabbit_display_name":"","displayName":"MiniMax-M4"}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[{}]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[null]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[["tabbit/priority"]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[[]]}
+{"fn":"mapGatewayModelsToOpenAi","args":[null]}
+{"fn":"mapGatewayModelsToOpenAi","args":[5]}
+{"fn":"mapGatewayModelsToOpenAi","args":["tabbit/priority"]}
+{"fn":"mapGatewayModelsToAnthropic","args":[[]]}
+{"fn":"mapGatewayModelsToAnthropic","args":[[{"id":"tabbit/Default"}]]}
+{"fn":"mapGatewayModelsToAnthropic","args":[null]}
+{"fn":"getAnthropicModelById","args":["tabbit/priority"]}
+{"fn":"getAnthropicModelById","args":[" tabbit/priority "]}
+{"fn":"getAnthropicModelById","args":["tabbit/Default"]}
+{"fn":"getAnthropicModelById","args":[""]}
+{"fn":"getAnthropicModelById","args":[null]}
+{"fn":"getAnthropicModelById","args":[0]}

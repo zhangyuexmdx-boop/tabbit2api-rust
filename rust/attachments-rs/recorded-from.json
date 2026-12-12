@@ -1,0 +1,65 @@
+{
+  "unit": "src/attachments.js",
+  "files": 1,
+  "fingerprint": "65b1a93d93d55797",
+  "file_sha256": {
+    "src/attachments.js": "7555e651cabd7d31ea4375ce12a6bed360ca757217c2eb3b55ccc92f72e7cd4e"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 237,
+  "cases_hash": "fc5135e8bc06df47",
+  "coverage": {
+    "lines": 654,
+    "reached": 298,
+    "files": [
+      {
+        "file": "src/attachments.js",
+        "lines": 654,
+        "reached": 298,
+        "missed": "85-89, 104-106, 108-116, 123-126, 128-132, 134-135, 137-145, 147-155, 157-162, 164-169, 171-179, 181-183, 185-190, 197-201, 203-209, 212-215, 217-219, 221-222, 224-227, 229-234, 236-240, 242-246, 248-255, 257-261, 263-264, 268-271, 288-296, 298-308, 311-320, 322-330, 335-339, 341-347, 349-354, 358-359, 362-364, 377-390, 392-400, 404-410, 414, 417-423, 439-440, 458-462, 504, 506-514, 516-524, 526-528, 546-547, 551-552, 555-556, 592-595, 601-602, 606-609, 614-619, 621-624, 626-627, 629-643, 645-647, 649-653, 655-664, 666-670, 672-673, 682-684, 692-694, 696, 698-703, 707-710, 712-713, 715, 720, 723, 755"
+      }
+    ]
+  },
+  "generated": 237,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/attachments.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026b",
+    "cldr": "48.0",
+    "intl_locale": "zh-CN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/attachments-rs",
+      "--inputs",
+      "C:/Users/Administrator/AppData/Local/Temp/at-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

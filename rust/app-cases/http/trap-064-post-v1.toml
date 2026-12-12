@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/v1/e%CC%81"
+body = '{"model":"Default","name":"record assistant"}'
+
+[request.headers]
+authorization = "Bearer sk-tabbit-local"
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

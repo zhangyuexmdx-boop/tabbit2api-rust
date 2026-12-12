@@ -1,0 +1,93 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/openai-chat.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "openai-chat-rs",
+  "exports": [
+    {
+      "name": "normalizeChatCompletionsRequest",
+      "file": "src/openai-chat.js",
+      "line": 186,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildChatCompletionResponse",
+      "file": "src/openai-chat.js",
+      "line": 272,
+      "params": [
+        {
+          "name": "normalizedRequest",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionResult",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "streamChatCompletionResponse",
+      "file": "src/openai-chat.js",
+      "line": 300,
+      "params": [
+        {
+          "name": "res",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "normalizedRequest",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionResult",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "void",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "res"
+      ]
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

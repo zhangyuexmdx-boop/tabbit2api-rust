@@ -1,0 +1,237 @@
+{"fn":"normalizeAttachmentCandidate","args":[{}],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[null],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[[]],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[["a",1]],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":["x"],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[true],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[0],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"normalizeAttachmentCandidate","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[null],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":["x"],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[["a",1]],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[[]],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{}],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[true],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[0],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[true],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[{}],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[null],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[0],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":["x"],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[[]],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isOpenAiAttachmentPart","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[0],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[true],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[null],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":["x"],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[[]],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[["a",1]],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[{}],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"normalizeChatAttachmentPart","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[0],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{}],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":["x"],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[[]],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[true],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[["a",1]],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[null],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"collectOpenAiAttachments","args":[true],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[0],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[null],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":["x"],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[{"a":"b"}],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[[]],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[["a",1]],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[{}],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":[],"post":true}
+{"fn":"collectOpenAiAttachments","args":[[3,1,2]],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[true],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[0],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[null],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[{}],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[{"a":"b"}],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[["a",1]],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[[]],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":["x"],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":[],"post":true}
+{"fn":"collectChatAttachments","args":[[3,1,2]],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[["a",1]],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[{"a":"b"}],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[0],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[{}],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[true],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[null],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[[]],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":["x"],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":[],"post":true}
+{"fn":"collectAnthropicAttachments","args":[[3,1,2]],"ok":[],"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[null],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":["x"],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[true],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[[]],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[{}],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[0],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isAnthropicAttachmentBlock","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"validateAttachmentSet","args":[[]],"ok":[],"post":true}
+{"fn":"validateAttachmentSet","args":[{}],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[0],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[{"a":{"b":"c"}}],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[true],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[["a",1]],"ok":["a",1],"post":true}
+{"fn":"validateAttachmentSet","args":["x"],"ok":"x","post":true}
+{"fn":"validateAttachmentSet","args":[null],"error":"Cannot read properties of null (reading 'length')","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[{"a":"b"}],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"attachments is not iterable","error_type":"TypeError","post":true}
+{"fn":"validateAttachmentSet","args":[[3,1,2]],"ok":[3,1,2],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,true],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],[]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,{"a":"b"}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,["a",1]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,{"$undefined":true}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],["a",1]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},"x"],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],{"a":"b"}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1]],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},{}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},[]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,[]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},["a",1]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},{"$undefined":true}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,["a",1]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},[]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],{"$undefined":true}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x","x"],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},["a",1]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,0],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,["a",1]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",{"$undefined":true}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,{"$undefined":true}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},[]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],0],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],"x"],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},{"a":{"b":"c"}}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},{"a":"b"}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],0],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",true],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],true],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",{"a":"b"}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,0],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,{}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",[]],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],"x"],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],true],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,"x"],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},true],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},["a",1]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x"],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],{"a":"b"}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,true],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",0],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],["a",1]],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},{}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",["a",1]],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},0],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},{"$undefined":true}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},{}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,{"a":"b"}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},0],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[[],{}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},0],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,true],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,"x"],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},true],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,[]],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,0],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],{}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},true],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{},{"$undefined":true}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},{"a":"b"}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,{"a":{"b":"c"}}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,{}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},"x"],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,{}],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":"b"},"x"],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],[]],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'fetchImpl')","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,{"a":"b"}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],{"$undefined":true}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",{"a":{"b":"c"}}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["X","x"],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[["a",1],{"a":{"b":"c"}}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x",{}],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[null,"x"],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[0,{"$undefined":true}],"ok":[],"post":true}
+{"fn":"materializeAttachmentsForUpload","args":[true,[]],"error":"(attachments || []) is not iterable","error_type":"TypeError","post":true}
+{"fn":"materializeAttachmentsForUpload","args":["x","X"],"error":"Unsupported attachment source 'undefined'.","error_type":"AttachmentValidationError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[{"a":{"b":"c"}}],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[["a",1]],"ok":[{"index":1,"kind":{"$undefined":true},"filename":{"$undefined":true},"mime_type":null,"source":"data","size_bytes":null},{"index":2,"kind":{"$undefined":true},"filename":{"$undefined":true},"mime_type":null,"source":"data","size_bytes":null}],"post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":["x"],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[null],"ok":[],"post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[true],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[0],"ok":[],"post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[{}],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[{"a":"b"}],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[[]],"ok":[],"post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"(attachments || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"summarizeAttachmentsForPrompt","args":[[3,1,2]],"ok":[{"index":1,"kind":{"$undefined":true},"filename":{"$undefined":true},"mime_type":null,"source":"data","size_bytes":null},{"index":2,"kind":{"$undefined":true},"filename":{"$undefined":true},"mime_type":null,"source":"data","size_bytes":null},{"index":3,"kind":{"$undefined":true},"filename":{"$undefined":true},"mime_type":null,"source":"data","size_bytes":null}],"post":true}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"type":"input_image"}],"error":"Image attachment has no image_url.","error_type":"AttachmentValidationError","post":true,"from":{"source":"inputs","line":1,"file":"C:/Users/Administrator/AppData/Local/Temp/at-extra.jsonl"}}
+{"fn":"normalizeOpenAiAttachmentPart","args":[{"type":"file"}],"error":"File attachment requires file_data or file_url.","error_type":"AttachmentValidationError","post":true,"from":{"source":"inputs","line":2,"file":"C:/Users/Administrator/AppData/Local/Temp/at-extra.jsonl"}}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"type":"image"}],"error":"image attachment requires a source object.","error_type":"AttachmentValidationError","post":true,"from":{"source":"inputs","line":3,"file":"C:/Users/Administrator/AppData/Local/Temp/at-extra.jsonl"}}
+{"fn":"normalizeAnthropicAttachmentBlock","args":[{"type":"document"}],"error":"document attachment requires a source object.","error_type":"AttachmentValidationError","post":true,"from":{"source":"inputs","line":4,"file":"C:/Users/Administrator/AppData/Local/Temp/at-extra.jsonl"}}

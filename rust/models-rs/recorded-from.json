@@ -1,0 +1,66 @@
+{
+  "unit": "src/models.js",
+  "files": 1,
+  "fingerprint": "f826fffa91de661a",
+  "file_sha256": {
+    "src/models.js": "d9198d51bea913d5a6248918470c0a4601027fe3c195265ea6022013242a2ced"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 98,
+  "cases_hash": "c08fb6524087071b",
+  "coverage": {
+    "lines": 61,
+    "reached": 61,
+    "files": [
+      {
+        "file": "src/models.js",
+        "lines": 61,
+        "reached": 61,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 98,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/models.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026b",
+    "cldr": "48.0",
+    "intl_locale": "zh-CN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:/Users/Administrator/tools/tabbit2api/rust/models-rs",
+      "--inputs",
+      "C:/Users/Administrator/tools/tabbit2api/rust/models-inputs.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

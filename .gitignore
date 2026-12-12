@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+rust/*/target/
+rust/tokprobe/
+
+# Secrets — never commit (the real TABBIT_API_KEY lives in tabbit.secrets.ps1)
+tabbit.secrets.ps1
+tabbit.secrets.env
+.env
+config.json
+*.local.*
+room-sessions.json
+
+# Logs and backups
+*.log
+*.bak-*
+gateway.err.log
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Large regenerable recordings (run `rust-anything record` to recreate; kept out to stay minimal)
+rust/anthropic-rs/cases.jsonl
+rust/openai-chat-rs/cases.jsonl
+rust/anthropic-inputs.jsonl
+rust/openai-chat-rs/openai-chat-inputs.jsonl

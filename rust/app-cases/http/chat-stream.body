@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl_[..]","object":"chat.completion.chunk","created":[..],"model":"Default","choices":[{"index":0,"delta":{"role":"assistant"},"logprobs":null,"finish_reason":null}]}
+
+data: {"error":{"message":"The runtime profile has no Tabbit auth cookie. Run `tabbit2api login --refresh` and sign in again.\n\nPrompt diagnostics: 2373 characters were sent to Tabbit. Agent clients can include hidden system and context text even when the visible user message is short.","type":"authentication_error"}}
+
+data: [DONE]
+

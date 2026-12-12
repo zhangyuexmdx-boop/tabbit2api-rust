@@ -1,0 +1,74 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/anthropic.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "anthropic-rs",
+  "exports": [
+    {
+      "name": "normalizeAnthropicRequest",
+      "file": "src/anthropic.js",
+      "line": 71,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "helpers",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildAnthropicResponse",
+      "file": "src/anthropic.js",
+      "line": 81,
+      "params": [
+        {
+          "name": "normalizedRequest",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionResult",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "countAnthropicTokens",
+      "file": "src/anthropic.js",
+      "line": 75,
+      "reason": "calls countTokens from @anthropic-ai/tokenizer, a wasm Claude tokenizer with no known Rust crate; tiktoken-rs did not reproduce its counts"
+    },
+    {
+      "name": "streamAnthropicResponse",
+      "file": "src/anthropic.js",
+      "line": 119,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "messages": true
+}

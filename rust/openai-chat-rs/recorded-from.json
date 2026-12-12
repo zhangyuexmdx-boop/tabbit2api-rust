@@ -1,0 +1,86 @@
+{
+  "unit": "src/openai-chat.js",
+  "files": 3,
+  "fingerprint": "9245c54acb133e73",
+  "file_sha256": {
+    "rust/openai-chat-pin.mjs": "af3375826c8555257476212e45b3e7030190f9b0ff73171cf4287d968c9dc46e",
+    "src/attachments.js": "7555e651cabd7d31ea4375ce12a6bed360ca757217c2eb3b55ccc92f72e7cd4e",
+    "src/openai-chat.js": "54b3ddc4eb07b0e4c451aa3ad3e8cdea6ad7343fa4e0d0af866076555734da51"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": "UTC",
+    "pinned": true
+  },
+  "locale": {
+    "LC_ALL": "C.UTF-8",
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 103,
+  "cases_hash": "334ed31050de5a52",
+  "coverage": {
+    "lines": 1007,
+    "reached": 795,
+    "files": [
+      {
+        "file": "rust/openai-chat-pin.mjs",
+        "lines": 17,
+        "reached": 17,
+        "missed": ""
+      },
+      {
+        "file": "src/attachments.js",
+        "lines": 654,
+        "reached": 448,
+        "missed": "85-89, 114-115, 131-132, 239-240, 252-255, 276-277, 332, 430-431, 489-491, 493-495, 497-502, 504, 506-514, 516-524, 526-529, 555-556, 562-563, 574-579, 582-588, 592-595, 606-609, 614-619, 621-624, 626-627, 629-643, 645-647, 649-653, 655-664, 666-670, 672-673, 676-684, 686-690, 692-694, 696-703, 705-710, 712-727, 729-742, 744-745, 748-758"
+      },
+      {
+        "file": "src/openai-chat.js",
+        "lines": 336,
+        "reached": 330,
+        "missed": "45-46, 49-50, 378-379"
+      }
+    ]
+  },
+  "generated": 103,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "rust/openai-chat-pin.mjs",
+    "src/attachments.js",
+    "src/openai-chat.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026b",
+    "cldr": "48.0",
+    "intl_locale": "zh-CN"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "openai-chat-inputs.jsonl",
+      "--count",
+      "0",
+      "--pin-clock",
+      "--node-arg=--import=file:///C:/Users/Administrator/tools/tabbit2api/rust/openai-chat-pin.mjs"
+    ],
+    "cwd": "."
+  }
+}

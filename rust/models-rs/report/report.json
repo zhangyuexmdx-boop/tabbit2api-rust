@@ -1,0 +1,64 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-12T15:18:04Z",
+  "port": "89c950356ace709f",
+  "crate_name": "models-rs",
+  "unit": "src/models.js",
+  "language": "TypeScript/JavaScript",
+  "language_id": "ts",
+  "functions": [
+    "resolveAnthropicModelAlias",
+    "normalizeAnthropicRequestedModel",
+    "mapGatewayModelsToOpenAi",
+    "mapGatewayModelsToAnthropic",
+    "getAnthropicModelById"
+  ],
+  "cases": 98,
+  "matched": 98,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "speedup": 0.0567952119474717,
+  "bench": [
+    {
+      "fn": "resolveAnthropicModelAlias",
+      "cases": 21,
+      "original_ns": 41.14274361874159,
+      "rust_ns": 925.4660799311465,
+      "speedup": 0.04445624157484255
+    },
+    {
+      "fn": "normalizeAnthropicRequestedModel",
+      "cases": 19,
+      "original_ns": 44.52861568672416,
+      "rust_ns": 1080.5989259743487,
+      "speedup": 0.04120734771837186
+    },
+    {
+      "fn": "mapGatewayModelsToOpenAi",
+      "cases": 25,
+      "original_ns": 21584.32345013476,
+      "rust_ns": 30310.696969696975,
+      "speedup": 0.7121025119189315
+    },
+    {
+      "fn": "mapGatewayModelsToAnthropic",
+      "cases": 15,
+      "original_ns": 75.6679851766936,
+      "rust_ns": 7622.632380952382,
+      "speedup": 0.009926752517381607
+    },
+    {
+      "fn": "getAnthropicModelById",
+      "cases": 18,
+      "original_ns": 47.07338853136794,
+      "rust_ns": 1031.5112225110363,
+      "speedup": 0.04563536247019774
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": false,
+  "end_state": null,
+  "machine": "x86_64, 36 cores, Windows",
+  "markdown": "C:\\Users\\Administrator\\tools\\tabbit2api\\rust\\models-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\Administrator\\tools\\tabbit2api\\rust\\models-rs\\report\\card.svg"
+}

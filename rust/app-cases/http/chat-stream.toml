@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/v1/chat/completions"
+body = '{"model":"Default","stream":true,"messages":[{"role":"user","content":"hello from the record"}]}'
+
+[request.headers]
+authorization = "Bearer sk-tabbit-local"
+content-type = "application/json"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+cache-control = "no-cache"
+content-type = "text/event-stream; charset=utf-8"

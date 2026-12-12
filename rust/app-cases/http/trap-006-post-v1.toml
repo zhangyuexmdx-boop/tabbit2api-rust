@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/v1/h%C3%A9llo%20w%C3%B6rld/completions"
+body = '{"model":"Default","stream":true,"messages":[{"role":"user","content":"hello from the record"}]}'
+
+[request.headers]
+authorization = "Bearer sk-tabbit-local"
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

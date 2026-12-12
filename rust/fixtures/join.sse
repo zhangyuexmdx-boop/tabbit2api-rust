@@ -1,0 +1,5 @@
+event: assistant_message_delta
+data: {"payload":{"delta":"hello from tabbit"}}
+
+event: run_completed
+data: {"payload":{"status":"COMPLETED"}}

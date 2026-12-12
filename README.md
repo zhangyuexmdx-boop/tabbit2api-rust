@@ -1,0 +1,209 @@
+# Tabbit2API
+
+[English](README.en.md) | 简体中文
+
+Tabbit2API 是一个本地网关，它会把你电脑上已安装的 Tabbit 客户端封装成兼容 OpenAI Responses、Chat Completions、Assistants、Realtime 文本接口，以及 Anthropic Messages 的本地端点，供 Codex、Claude Code、OpenClaw、Hermes Agent 等工具使用。
+
+它运行在你自己的机器上，依赖本机 Tabbit 的登录状态，定位是本地单用户自动化桥接，而不是公网部署服务。
+
+## 快速开始
+
+临时运行：
+
+```powershell
+npx tabbit2api
+```
+
+全局安装：
+
+```powershell
+npm i -g tabbit2api
+tabbit2api
+```
+
+如果当前还没有可用的运行时 profile，Tabbit2API 会先打开 Tabbit 登录窗口，并在登录完成后再启动网关。
+
+## 首次登录和刷新 profile
+
+Tabbit2API 使用独立的本地运行时 profile，不会直接接管正在运行的 Tabbit 窗口。推荐流程：
+
+1. 先打开官方 Tabbit 客户端并确认网页聊天可用
+2. 关闭所有 Tabbit 窗口
+3. 运行 `tabbit2api login --refresh`
+4. 在弹出的 Tabbit2API 登录窗口中完成登录
+5. 再运行 `tabbit2api start`
+
+如果运行态已经跳到 Tabbit 登录页，或接口明确提示登录态不可用，请关闭 Tabbit 后重新执行 `tabbit2api login --refresh`。已登录状态下某个模型返回 `[492]` 时，`tabbit/priority` 会继续尝试当前目录中的其他可用模型，并最终使用 `tabbit/Default` 兜底。
+
+## 验证环境
+
+检查本地路径和网关健康状态：
+
+```powershell
+tabbit2api doctor
+```
+
+使用默认端口启动网关：
+
+```powershell
+tabbit2api start
+```
+
+健康检查：
+
+```powershell
+curl.exe http://127.0.0.1:50124/health
+```
+
+使用本地占位 API 密钥列出模型：
+
+```powershell
+curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/models
+```
+
+## 支持的平台
+
+- Windows：官方支持
+- macOS：官方支持
+- Linux：仅支持通过 `TABBIT_EXECUTABLE` 和 `TABBIT_USER_DATA_DIR` 手动覆盖
+
+默认路径：
+
+```text
+Windows 可执行文件: %USERPROFILE%\AppData\Local\Tabbit\Application\Tabbit.exe 或 Tabbit Browser.exe
+Windows 用户数据目录: %USERPROFILE%\AppData\Local\Tabbit\User Data
+macOS 可执行文件: /Applications/Tabbit.app/Contents/MacOS/Tabbit
+macOS 用户数据目录: ~/Library/Application Support/Tabbit/User Data
+```
+
+Windows 会优先使用 `TABBIT_EXECUTABLE`；如果该变量指向已改名的 `Tabbit.exe` 或 `Tabbit Browser.exe`，会自动尝试同目录的另一个名称。未设置变量时还会读取 Windows `App Paths` 注册信息，因此 D 盘等自定义安装通常无需手动配置。仍无法识别时，可显式设置：
+
+```powershell
+$env:TABBIT_EXECUTABLE = "D:\Program Files\Tabbit\Application\Tabbit Browser.exe"
+$env:TABBIT_USER_DATA_DIR = "$env:LOCALAPPDATA\Tabbit\User Data"
+tabbit2api doctor
+```
+
+运行时状态目录默认值：
+
+```text
+Windows 运行态目录: %LOCALAPPDATA%\tabbit2api
+macOS 运行态目录: ~/Library/Application Support/tabbit2api
+Linux 运行态目录: ~/.local/share/tabbit2api
+```
+
+## 常用命令
+
+```powershell
+tabbit2api
+tabbit2api start --port 50125
+tabbit2api login --refresh
+tabbit2api probe
+tabbit2api doctor
+```
+
+## Windows 后台无窗口运行
+
+仓库根目录提供两个快捷脚本：
+
+- `start.cmd`：前台运行网关，浏览器以无头模式启动。
+- `start-bg.cmd`：以隐藏窗口方式在后台启动网关，日志写入 `gateway.log` / `gateway.err.log`。
+- `stop.cmd`：停止网关并清理 `tabbit2api` 运行时浏览器进程。
+
+相关环境变量：
+
+```text
+TABBIT_ALLOWED_MODELS=Default,GLM-5.3-Flash,MiniMax-M4  模型白名单（设为 * 关闭限制）
+TABBIT_HEADLESS=1            浏览器无头运行（默认；设为 0 强制显示窗口，窗口会移到屏幕外）
+TABBIT_PROMPT_TARGET_CHARS=20000 提示词压缩目标
+TABBIT_PROMPT_MAX_CHARS=20000    单次发送给 Tabbit 的提示词硬上限（Tabbit 单条消息实测上限约 20500 字符）
+TABBIT_CONTEXT_SECTION_CHARS=6000 系统/开发者上下文预算
+TABBIT_TOOL_RESULT_CHARS=0       单条工具输出预算（0 表示不预先截断）
+TABBIT_TOOL_DESCRIPTION_CHARS=200
+TABBIT_TOOL_SCHEMA_DESCRIPTION_CHARS=120
+TABBIT_ROOM_REUSE=1          同一对话复用 Tabbit 房间，历史由服务端累积，绕过单条消息 20500 字符限制
+# 工具回合不覆盖模型：每个请求只使用客户端所选模型，网关不自动切换
+TABBIT_ROOM_SESSIONS=24      内存中保留的会话房间数量上限
+TABBIT_SEND_TIMEOUT_MS=600000 单次 Tabbit 请求超时
+TABBIT_ADAPTIVE_PACING=1          自适应节流：按 429 自动降速、成功后逐步提速
+TABBIT_RPM_START=6                 令牌桶初始速率（每分钟请求数）
+TABBIT_RPM_MIN=1                  令牌桶最低速率
+TABBIT_RPM_MAX=20                 令牌桶最高速率
+TABBIT_RPM_BURST=2                令牌桶突发容量
+TABBIT_UI_FALLBACK=0              直连失败时是否回退网页通道（默认关闭）
+TABBIT_CANARY_MS=1800000          上游模型目录金丝雀探测间隔（0 关闭）
+TABBIT_RATE_LIMIT_RETRIES=3       429 的同模型重试次数
+TABBIT_ROUTE_FALLBACK=0      关闭模型兜底链：失败时不切换到其他模型
+TABBIT_DIRECT_API=1          直接调用 Tabbit 内部 HTTP/SSE 接口（设为 0 回退网页 UI 自动化）
+TABBIT_STRICT_MODELS=0       白名单外模型默认重映射到允许链（设为 1 则直接返回 400）
+TABBIT_COOKIE_TTL_MS=600000  直连 Cookie 缓存时长，过期或 401 时自动从运行态浏览器刷新
+```
+
+### 直连通道（推荐）
+
+文本请求优先走直连：浏览器只负责提供登录 Cookie，实际请求由 Node 直接调用
+`/api/v3/chat/rooms`、`/rooms/{id}/runs` 与 `/rooms/{id}/join` SSE 流，不再加载网页、操作 DOM。
+对比网页自动化：延迟更低（约 4–7 秒）、支持增量流式输出、不受 Tabbit 前端改版影响；失败时自动回退 UI 通道。
+
+图片/文件附件仍走 UI 通道的合成粘贴上传（等待 `complete-upload` 完成后发送），并会等待上传完成再提交。
+
+### 长上下文（房间复用）
+
+Tabbit 单条消息存在约 20500 字符的硬上限（超出会返回 492）。开启 `TABBIT_ROOM_REUSE=1` 后，同一会话的后续请求只把新增消息追加到同一个 Tabbit 房间，历史由 Tabbit 服务端保存并回填给模型，因此不再受单条消息上限约束。网关按“模型 + 首条用户消息”识别会话；当客户端历史被编辑、压缩或回退导致前缀不一致时，会自动新建房间并回退到整段提示词压缩模式。带附件的请求仍走独立通道。
+
+### 稳定性与可观测性
+
+- **流式**：`/v1/chat/completions`、`/v1/responses`、`/v1/messages` 在等待上游时立即返回 SSE 首字节并每 10 秒心跳；客户端断开即取消上游请求。
+- **错误语义**：429 → 429 + `Retry-After`，超长 → 413，鉴权 → 401，上游 5xx → 502；不再把所有失败混成一种错误。
+- **限流**：令牌桶 + AIMD（`TABBIT_RPM_*`），429 时同模型指数退避（`TABBIT_RATE_LIMIT_RETRIES`），不切换模型。
+- **幂等**：同一逻辑回合的重试复用固定的 `client_message_id`，避免房间重复消息。
+- **去重与并发**：相同并发请求合并；同一会话串行执行；房间映射持久化到 `%LOCALAPPDATA%\tabbit2api\room-sessions.json`，网关重启后可恢复。
+- **大输出分片**：工具结果超过单条预算时自动分片灌入同一房间，再发最终指令，避免截断导致重复读取。
+- **任务锚定**：所有压缩/增量提示词固定注入"最新用户任务 + 工作区提示"，长任务在丢历史时也不会忘记目标。
+- **观测**：`GET /stats`（需 API key）、`GET /debug`（脱敏诊断）、`GET /dashboard`（可视化面板）；`/health` 含当前 rpm 与令牌数。
+- **网页通道**：直连失败默认不回退网页自动化（`TABBIT_UI_FALLBACK=0`），仅附件与思考模式使用 UI。
+- **金丝雀**：`TABBIT_CANARY_MS` 定时拉取模型目录并记录日志，用于发现上游契约变化。
+
+### 文件输出保护
+
+部分模型会把 HTML/代码当作 Tabbit 网页的“预览/画布”而不是调用客户端工具，导致客户端拿不到文件。网关会自动兜底：
+
+1. 从模型正文中的代码块/完整 HTML 提取文件内容，合成对应的 `write_file`/`Write` 工具调用；
+2. 模型只回复“已生成/在预览中”或一句话时，自动追问一次，要求直接输出完整代码块；
+3. 优先选择写入类工具（Write/create），不会把编辑型工具误当整文件写入。
+
+因此即使模型拒绝 JSON 协议或声称“已预览”，Qoder 等客户端仍能收到真实的文件写入工具调用。
+
+### 接入 Qoder
+
+Qoder 自定义 provider（baseUrl 指向 `http://127.0.0.1:50124/v1`）可配置以下模型：
+
+```text
+tabbit/GLM-5.3-Flash        免费计量（0.1 倍率），声明 256k（实测 266k 可回忆最早内容）
+tabbit/MiniMax-M4           高级额度，声明 256k，备选
+tabbit/Default              免费默认（free_unlimited，不消耗模型用量）
+```
+
+Qoder 中这些模型的 `contextWindow` 声明为 262144（256k）。每个请求只使用客户端所选模型，网关不会自动切换模型；GLM-5.3-Flash 在工具回合会先清洗与协议冲突的系统安全条款，可直接调用 `read_file`/`write_file`。
+
+修改 `~/.qoder/settings.json` 后需要重启 Qoder 或重新加载 provider 才会生效。
+
+
+## 文档
+
+- [API 参考](docs/api.md)
+- [客户端集成](docs/integrations.md)
+- [发布指南](docs/publishing.md)
+- [示例配置](examples/README.md)
+- [贡献说明](CONTRIBUTING.md)
+- [AI/维护者说明](AGENTS.md)
+
+## 使用限制
+
+- 这不是 Tabbit 官方 API。
+- 它依赖本地 Tabbit 桌面端安装和登录状态。
+- 它面向本地使用，不应直接暴露到公网。
+
+## 许可证
+
+GPL-3.0-only。详见 [LICENSE](LICENSE)。
