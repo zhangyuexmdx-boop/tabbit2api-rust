@@ -20,7 +20,7 @@ Tabbit2API Rust 是一个本地网关，它会把你电脑上已安装的 Tabbit
 
 非流式请求的附件在 Rust 侧先行校验：超过 5 个、单文件超过 20 MiB 或数据无效时直接返回 400，不再落到会话层被误报成 502。
 
-release 构建使用 `opt-level=3`、fat LTO、`codegen-units=1`、符号剥离和 mimalloc；本机 Windows 前门二进制从改名前 6.25 MiB 降到 5.85 MiB。
+release 构建使用 `opt-level=3`、fat LTO、`codegen-units=1`、符号剥离和 mimalloc；本机 Windows 前门二进制从改名前 6.25 MiB 降到 5.85 MiB，冷启动到 `/health` 返回 200 约 1.4 秒。
 
 ## 快速开始
 
