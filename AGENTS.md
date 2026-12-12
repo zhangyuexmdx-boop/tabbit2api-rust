@@ -53,6 +53,7 @@
 - 文档或维护规则变更后，至少运行 `npm test`。
 - 影响 CLI 启动、登录、profile、平台路径或 Playwright 桥接时，优先增加单元测试，再视需要做本地 `login` / `probe` / `/health` 验证。
 - 改动 `rust/app` 或 `rust/*-rs` 后，至少重新构建 release 前门，并跑一次 `rust/app-cases` 回放；不得通过修改录制用例来“修好”实现。
+- 回放前先 `stop.cmd`：回放会启动自己的 Tabbit 运行态，与生产网关共用浏览器 profile 时会互相干扰；回放必须 151/151。
 - 测试失败时先定位原因，不要删除现有测试来适配实现。
 - Windows 下读取中文 Markdown 时使用 UTF-8，例如 `Get-Content -Encoding UTF8 README.md`。
 

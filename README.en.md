@@ -20,6 +20,8 @@ The front door keeps the Node child's stdin as a pipe: when the front door exits
 
 Attachments on non-streaming requests are validated in Rust first: more than 5 files, a file over 20 MiB, or malformed data returns 400 directly instead of reaching the session layer and surfacing as a 502.
 
+Long thinking sessions get a 10-minute internal read timeout, and when Tabbit's UI offers "task mode / direct answer" the bridge picks direct answer, so an external agent harness keeps its own tool loop.
+
 The release build uses `opt-level=3`, fat LTO, `codegen-units=1`, symbol stripping, and mimalloc; on this Windows machine the front door binary shrank from 6.25 MiB to 5.85 MiB, and a cold start answers `/health` with 200 in about 1.4 seconds.
 
 ## Quick start

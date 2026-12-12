@@ -53,6 +53,7 @@ This file contains maintenance instructions for AI coding agents. Explicit instr
 - After changing documentation or maintenance rules, run at least `npm test`.
 - If CLI startup, login, profiles, platform paths, or the Playwright bridge are affected, prefer adding unit tests first, then perform local `login` / `probe` / `/health` validation as needed.
 - After changing `rust/app` or `rust/*-rs`, rebuild the release front door and replay `rust/app-cases`; never "fix" the implementation by editing a recorded case.
+- Stop the production gateway (`stop.cmd`) before replaying: the replay starts its own Tabbit runtime and the two contend for the browser profile. Replay must pass 151/151.
 - When a test fails, locate the cause rather than deleting existing tests to fit the implementation.
 - On Windows, read Chinese Markdown as UTF-8, for example `Get-Content -Encoding UTF8 README.md`.
 
