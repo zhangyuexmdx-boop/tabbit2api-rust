@@ -21,6 +21,19 @@ function createDefaultRunGatewaySession() {
 }
 
 export function startGateway(options = {}) {
+  // A single unhandled error used to kill the whole gateway (Node exits on it by default),
+  // turning every later request into a front-door 502. Stay up and leave the trace in the log.
+  process.on("unhandledRejection", (reason) => {
+    console.error(
+      `[tabbit-gateway] unhandled rejection: ${
+        reason instanceof Error ? reason.stack || reason.message : String(reason)
+      }`,
+    );
+  });
+  process.on("uncaughtException", (error) => {
+    console.error(`[tabbit-gateway] uncaught exception: ${error?.stack || error}`);
+  });
+
   const port = Number(options.port ?? process.env.PORT ?? 50124);
   const host = options.host ?? process.env.HOST ?? "127.0.0.1";
   const apiKey = options.apiKey ?? process.env.TABBIT_API_KEY;

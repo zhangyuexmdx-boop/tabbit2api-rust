@@ -141,6 +141,35 @@ test("streaming sends the role chunk before the upstream run finishes", async ()
   }
 });
 
+test("a session that throws mid-stream ends the stream and the gateway keeps serving", async () => {
+  let runs = 0;
+  const { server, port } = await startServer({
+    runGatewaySession: async () => {
+      runs += 1;
+      throw new Error("session exploded after headers");
+    },
+  });
+
+  try {
+    const response = await post(port, {
+      model: "tabbit/GLM-5.3-Flash",
+      messages: [{ role: "user", content: "hello" }],
+      stream: true,
+    });
+    assert.equal(response.status, 200);
+    const text = await response.text();
+    assert.match(text, /"error"/);
+    assert.match(text, /\[DONE\]/);
+    assert.equal(runs, 1);
+
+    // A second request still gets an answer: the throw did not kill the server or its process.
+    const health = await fetch(`http://127.0.0.1:${port}/health`);
+    assert.equal(health.status, 200);
+  } finally {
+    await stopServer(server);
+  }
+});
+
 test("runGatewaySession returns cancelled when the client aborts", async () => {
   const controller = new AbortController();
   const deps = {
@@ -320,4 +349,73 @@ test("oversized reused-room deltas are sent in chunks", async () => {  const pro
     ),
   );
   assert.ok(chunkPrompts.every((entry) => entry.roomId === "room-chunk-1"));
+});
+
+test("/__rust/alive answers without authentication", async () => {
+  const { server, port } = await startServer();
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/__rust/alive`);
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.ok, true);
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test("identical text with different attachments is never deduped", async () => {
+  const seen = [];
+  const deps = {
+    sendPromptToTabbit: async (options) => {
+      seen.push(options.attachments?.[0]?.filename || "none");
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      return {
+        ok: true,
+        text: "### Answer\nattachment handled",
+        gatewayModelId: "tabbit/GLM-5.3-Flash",
+        attemptedModels: ["tabbit/GLM-5.3-Flash"],
+        fallbackHappened: false,
+      };
+    },
+    executeServerToolUse: async () => {
+      throw new Error("no tools in this test");
+    },
+  };
+  const base = {
+    protocol: "openai-chat-completions",
+    requestedModel: "tabbit/GLM-5.3-Flash",
+    publicModel: "tabbit/GLM-5.3-Flash",
+    system: [],
+    messages: [
+      { role: "user", content: [{ type: "text", text: "same visible text" }] },
+    ],
+    tools: { client: [], server: [] },
+    stream: false,
+    attachments: [],
+    metadata: {},
+    thinking: null,
+  };
+  const withImage = (filename, bytes) => ({
+    ...base,
+    attachments: [
+      {
+        filename,
+        mimeType: "image/png",
+        kind: "image",
+        bytes,
+        sizeBytes: bytes.length,
+      },
+    ],
+  });
+
+  const [first, second] = await Promise.all([
+    runGatewaySession(withImage("a.png", "AAAA"), deps),
+    runGatewaySession(withImage("b.png", "BBBB"), deps),
+  ]);
+
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  // Both runs execute; a shared key would have run only the first attachment.
+  assert.deepEqual([...new Set(seen)].sort(), ["a.png", "b.png"]);
 });

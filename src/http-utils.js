@@ -15,7 +15,41 @@ export function readJson(req) {
   });
 }
 
+/// Writes that never throw: a client that vanished mid-stream must not reach the session logic
+/// (or a timer) as an exception.
+export function safeWrite(res, chunk) {
+  if (res.writableEnded || res.destroyed) {
+    return false;
+  }
+  try {
+    res.write(chunk);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function safeEnd(res) {
+  try {
+    if (!res.writableEnded) {
+      res.end();
+    }
+  } catch {
+    // Client already disconnected.
+  }
+}
+
 export function writeJson(res, statusCode, payload, headers = {}) {
+  // An error can surface after a stream (or any answer) already sent its headers. Writing a
+  // second status then throws ERR_HTTP_HEADERS_SENT, and that throw used to leave the server
+  // process dead. A late answer can only end the response it already started.
+  if (res.writableEnded) {
+    return;
+  }
+  if (res.headersSent) {
+    res.end();
+    return;
+  }
   res.writeHead(statusCode, {
     "content-type": "application/json; charset=utf-8",
     ...headers,

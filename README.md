@@ -149,8 +149,11 @@ TABBIT_TOOL_RESULT_CHARS=0       单条工具输出预算（0 表示不预先截
 TABBIT_TOOL_DESCRIPTION_CHARS=200
 TABBIT_TOOL_SCHEMA_DESCRIPTION_CHARS=120
 TABBIT_ROOM_REUSE=1          同一对话复用 Tabbit 房间，历史由服务端累积，绕过单条消息 20500 字符限制
+TABBIT_ROOM_MAX_CHARS=180000  单个复用房间累计字符上限，超过后自动换新房间（Tabbit 房间实测约 266k-281k 后开始不可靠）
 # 工具回合不覆盖模型：每个请求只使用客户端所选模型，网关不自动切换
 TABBIT_ROOM_SESSIONS=24      内存中保留的会话房间数量上限
+TABBIT_EMPTY_RETRIES=2       直连返回空文本时自动重试次数（每次换新的 run id，第二次换新房间）
+TABBIT_RUN_ID_RETRIES=2      Tabbit 报 client_run_id 冲突（409）时立即换 id 重试的次数，不触发整条直连通道冷却
 TABBIT_SEND_TIMEOUT_MS=600000 单次 Tabbit 请求超时
 TABBIT_ADAPTIVE_PACING=1          自适应节流：按 429 自动降速、成功后逐步提速
 TABBIT_RPM_START=6                 令牌桶初始速率（每分钟请求数）
@@ -183,12 +186,13 @@ Tabbit 单条消息存在约 20500 字符的硬上限（超出会返回 492）�
 - **流式**：`/v1/chat/completions`、`/v1/responses`、`/v1/messages` 在等待上游时立即返回 SSE 首字节并每 10 秒心跳；客户端断开即取消上游请求。
 - **错误语义**：429 → 429 + `Retry-After`，超长 → 413，鉴权 → 401，上游 5xx → 502；不再把所有失败混成一种错误。
 - **限流**：令牌桶 + AIMD（`TABBIT_RPM_*`），429 时同模型指数退避（`TABBIT_RATE_LIMIT_RETRIES`），不切换模型。
-- **幂等**：同一逻辑回合的重试复用固定的 `client_message_id`，避免房间重复消息。
-- **去重与并发**：相同并发请求合并；同一会话串行执行；房间映射持久化到 `%LOCALAPPDATA%\tabbit2api\room-sessions.json`，网关重启后可恢复。
+- **重试语义**：每次真正发送都生成新的 `client_run_id`；同一逻辑回合的重试绝不复用旧 id，避免 Tabbit 返回 409「client_run_id already belongs to room」。并发相同请求仍由网关内存合并。
+- **空响应恢复**：直连跑完却没有可见文本时在原房间自动重试（`TABBIT_EMPTY_RETRIES`），避免增量提示词换房间丢历史；仍失败再按可用性回退网页通道。409 run id 冲突单独换 id 立即重试（`TABBIT_RUN_ID_RETRIES`），不会触发整条直连通道冷却。
+- **去重与并发**：相同并发请求合并；同一会话串行执行；房间映射持久化到 `%LOCALAPPDATA%\tabbit2api\room-sessions.json`，网关重启后可恢复。复用房间累计超过 `TABBIT_ROOM_MAX_CHARS` 时自动换新房间。
 - **大输出分片**：工具结果超过单条预算时自动分片灌入同一房间，再发最终指令，避免截断导致重复读取。
 - **任务锚定**：所有压缩/增量提示词固定注入"最新用户任务 + 工作区提示"，长任务在丢历史时也不会忘记目标。
 - **观测**：`GET /stats`（需 API key）、`GET /debug`（脱敏诊断）、`GET /dashboard`（可视化面板）；`/health` 含当前 rpm 与令牌数。
-- **网页通道**：直连失败默认不回退网页自动化（`TABBIT_UI_FALLBACK=0`），仅附件与思考模式使用 UI。
+- **网页通道**：直连失败默认不回退网页自动化（`TABBIT_UI_FALLBACK=0`），仅附件与思考模式使用 UI。网页通道读取答案时会把渲染后的代码块还原为 Markdown 围栏，长代码不再丢失 ``` 标记。
 - **高思考长任务**：前门到 Node 的内部读超时 10 分钟（与 `TABBIT_SEND_TIMEOUT_MS` 一致）；Tabbit UI 弹出“任务模式/直接回答”时自动选择“直接回答”，外部 agent harness 的工具循环不会被截断。
 - **金丝雀**：`TABBIT_CANARY_MS` 定时拉取模型目录并记录日志，用于发现上游契约变化。
 

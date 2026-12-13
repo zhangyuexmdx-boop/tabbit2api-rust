@@ -199,6 +199,19 @@ let directApiDisabledUntil = 0;
 const DIRECT_RETRY_COOLDOWN_MS = Number(
   process.env.TABBIT_DIRECT_RETRY_MS || 60_000,
 );
+// Tabbit sometimes ends a direct run with no visible text, especially when a long thinking
+// session outlives the upstream stream. A fresh run id (and, on later attempts, a fresh room)
+// usually returns the answer; without this a 5-minute run was surfaced as a hard failure.
+const EMPTY_RESPONSE_RETRIES = Math.max(
+  0,
+  Math.min(5, Number(process.env.TABBIT_EMPTY_RETRIES ?? 2)),
+);
+// HTTP 409 "client_run_id ... already belongs to room ..." means the id itself is burned.
+// Regenerate it and retry at once instead of cooling the whole direct API down for 60s.
+const RUN_ID_CONFLICT_RETRIES = Math.max(
+  0,
+  Math.min(5, Number(process.env.TABBIT_RUN_ID_RETRIES ?? 2)),
+);
 
 function serializeError(error) {
   return error instanceof Error ? error.message : String(error);
@@ -353,10 +366,30 @@ async function recoverTabbitChatPage(page) {
 }
 
 async function sendUiWithRecovery(page, sender, sendOptions) {
-  let result = await sender(page, sendOptions);
+  const attempt = async () => {
+    try {
+      return await sender(page, sendOptions);
+    } catch (error) {
+      // A throw here (page.goto timeout, destroyed context) used to escape the whole session.
+      console.error(`[tabbit-ui] send threw: ${serializeError(error)}`);
+      return {
+        ok: false,
+        error: "upstream_error",
+        detail: serializeError(error),
+        source: "ui_fallback",
+      };
+    }
+  };
+  let result = await attempt();
   if (isUiPageFailure(result)) {
+    const body = await page
+      .evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").slice(0, 300))
+      .catch(() => "");
+    console.warn(
+      `[tabbit-ui] page failure: ${cleanText(result.detail).slice(0, 300)} | page=${body}`,
+    );
     await recoverTabbitChatPage(page);
-    result = await sender(page, sendOptions);
+    result = await attempt();
   }
   return result;
 }
@@ -396,10 +429,23 @@ function isTransientUiStatus(value) {
 }
 
 async function prepareUiChatPage(page) {
-  await page.goto(TABBIT_CHAT_URL, {
-    waitUntil: "domcontentloaded",
-    timeout: 60_000,
-  });
+  try {
+    // `commit` resolves before the SPA router can redirect `/chat/new` to its active session;
+    // waiting for `domcontentloaded` turns that redirect into a spurious Navigation-interrupted.
+    await page.goto(TABBIT_CHAT_URL, {
+      waitUntil: "commit",
+      timeout: 60_000,
+    });
+  } catch (error) {
+    if (
+      !/interrupted by another navigation|ERR_ABORTED|frame was detached/i.test(
+        serializeError(error),
+      )
+    ) {
+      throw error;
+    }
+    // The app redirected while we navigated; the composer wait below decides whether it is usable.
+  }
   await waitForTabbitPageReady(page);
   await page.waitForSelector('[data-chip-editor="true"]', {
     state: "visible",
@@ -635,11 +681,21 @@ async function applyUiThinking(page, modelName, effort) {
   };
 }
 
-async function readUiAssistantSnapshot(page) {
-  return page.evaluate(() => {
+async function readUiAssistantSnapshot(page, baseline = null) {
+  return page.evaluate((baseline) => {
+    // A reused session already lists older answers; ignore everything that predates this send,
+    // otherwise a complete old card would be returned as this request's answer immediately.
+    const baselineIds = new Set(baseline?.ids || []);
+    const baselineCount = Number(baseline?.count || 0);
     const assistants = Array.from(
       document.querySelectorAll('[data-message-type="assistant"]'),
-    );
+    ).filter((node, index) => {
+      const id = node.getAttribute("data-message-id");
+      if (id) {
+        return !baselineIds.has(id);
+      }
+      return index >= baselineCount;
+    });
     const assistant = assistants[assistants.length - 1];
     if (!assistant) {
       return null;
@@ -654,6 +710,44 @@ async function readUiAssistantSnapshot(page) {
     const actionBar = assistant.querySelector(
       '[data-message-action-bar="true"]',
     );
+
+    // The rendered DOM loses Markdown fences: a code block becomes a <pre> with no
+    // backticks, so a long answer read through innerText arrives as bare text. Rebuild the
+    // fences (and inline code) from a detached, laid-out clone before reading innerText.
+    const markdownFrom = (root) => {
+      if (!root) {
+        return "";
+      }
+      const holder = document.createElement("div");
+      holder.setAttribute("aria-hidden", "true");
+      holder.style.cssText =
+        "position:absolute;left:-100000px;top:0;width:900px;height:auto;overflow:visible;white-space:normal;pointer-events:none;";
+      holder.appendChild(root.cloneNode(true));
+      document.body.appendChild(holder);
+      try {
+        holder.querySelectorAll("pre").forEach((pre) => {
+          const code = pre.querySelector("code") || pre;
+          const classes = `${pre.className || ""} ${code.className || ""}`;
+          const match = /(?:language-|lang-)([A-Za-z0-9_+#.-]+)/.exec(classes);
+          const body = (code.textContent || "").replace(/\s+$/, "");
+          const block = document.createElement("div");
+          block.style.whiteSpace = "pre-wrap";
+          block.textContent = `\n\`\`\`${match ? match[1] : ""}\n${body}\n\`\`\`\n`;
+          pre.replaceWith(block);
+        });
+        holder.querySelectorAll("code").forEach((code) => {
+          const body = code.textContent || "";
+          if (!body || body.includes("\n") || body.includes("`")) {
+            return;
+          }
+          code.replaceWith(document.createTextNode(`\`${body}\``));
+        });
+        return (holder.innerText || "").trim();
+      } finally {
+        holder.remove();
+      }
+    };
+
     return {
       complete: Boolean(
         actionBar && !actionBar.classList.contains("pointer-events-none"),
@@ -661,9 +755,9 @@ async function readUiAssistantSnapshot(page) {
       id: assistant.getAttribute("data-message-id") || null,
       idle: Boolean(document.querySelector("#ChatSendButton")),
       rawText: (assistant.innerText || "").trim(),
-      text: (renderer?.innerText || "").trim(),
+      text: markdownFrom(renderer),
     };
-  });
+  }, baseline);
 }
 
 async function injectUiAttachments(page, attachments) {
@@ -677,6 +771,7 @@ async function injectUiAttachments(page, attachments) {
   );
 
   let completedUploads = 0;
+  let injectedFiles = 0;
   const onResponse = (response) => {
     try {
       if (
@@ -757,6 +852,23 @@ async function injectUiAttachments(page, attachments) {
         };
       }
 
+      const chipShows = () =>
+        page.evaluate(
+          ({ expected, filename }) => {
+            const editorEl = document.querySelector('[data-chip-editor="true"]');
+            if (!editorEl) {
+              return false;
+            }
+            const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
+            const titled = Array.from(editorEl.querySelectorAll("[title]")).some(
+              (node) => node.getAttribute("title") === filename,
+            );
+            return chipCount >= expected || titled;
+          },
+          { expected: expectedChips, filename },
+        );
+
+      let attached = false;
       try {
         await page.waitForFunction(
           ({ expected, filename }) => {
@@ -771,17 +883,74 @@ async function injectUiAttachments(page, attachments) {
             return chipCount >= expected || titled;
           },
           { expected: expectedChips, filename },
-          { timeout: 60_000 },
+          { timeout: 15_000 },
         );
+        attached = true;
       } catch {
+        console.warn(
+          `[tabbit-attach] paste produced no chip for ${filename} (${attachment.mimeType || "unknown"}, ${Math.floor(((attachment.bytes || "").length * 3) / 4)} bytes); trying the file input`,
+        );
+      }
+
+      if (!attached) {
+        // The composer keeps a hidden file input for its attach button; drive it natively.
+        try {
+          const input = page.locator('input[type="file"]').last();
+          if ((await input.count()) > 0) {
+            await input.setInputFiles({
+              name: filename,
+              mimeType: attachment.mimeType || "application/octet-stream",
+              buffer: Buffer.from(attachment.bytes, "base64"),
+            });
+            await page.waitForFunction(
+              ({ expected, filename }) => {
+                const editorEl = document.querySelector('[data-chip-editor="true"]');
+                if (!editorEl) {
+                  return false;
+                }
+                const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
+                const titled = Array.from(editorEl.querySelectorAll("[title]")).some(
+                  (node) => node.getAttribute("title") === filename,
+                );
+                return chipCount >= expected || titled;
+              },
+              { expected: expectedChips, filename },
+              { timeout: 60_000 },
+            );
+            attached = true;
+          }
+        } catch (error) {
+          console.warn(
+            `[tabbit-attach] file input path failed for ${filename}: ${serializeError(error)}`,
+          );
+        }
+      }
+
+      if (!attached && completedUploads > injectedFiles) {
+        // The upload finished even though the composer rendered no chip.
+        attached = true;
+      }
+
+      if (!attached) {
+        const snapshot = await page
+          .evaluate(() => {
+            const editorEl = document.querySelector('[data-chip-editor="true"]');
+            return editorEl ? editorEl.outerHTML.slice(0, 600) : "no composer";
+          })
+          .catch(() => "composer unreadable");
+        console.warn(
+          `[tabbit-attach] ${filename} still missing after fallbacks; chip=${await chipShows().catch(() => false)} composer=${snapshot}`,
+        );
         return {
           ok: false,
           detail: `Attachment '${filename}' was not attached in time.`,
         };
       }
+
+      injectedFiles += 1;
     }
 
-    const uploadDeadline = Date.now() + 90_000;
+    const uploadDeadline = Date.now() + 180_000;
     while (completedUploads < attachments.length && Date.now() < uploadDeadline) {
       await page.waitForTimeout(200);
     }
@@ -827,8 +996,8 @@ async function sendUsingPageUi(
       );
     }
     const editor = page.locator('[data-chip-editor="true"]');
-    await editor.fill(prompt);
-
+    // Attach first: a composer already holding a long agent prompt swallows the file paste,
+    // and `fill` after the chips would wipe them. Text goes in at the caret instead.
     if (attachments.length > 0) {
       const injection = await injectUiAttachments(page, attachments);
       if (!injection.ok) {
@@ -839,6 +1008,10 @@ async function sendUsingPageUi(
           source: "ui_fallback",
         };
       }
+      await editor.click();
+      await page.keyboard.insertText(prompt);
+    } else {
+      await editor.fill(prompt);
     }
 
     await page.waitForFunction(
@@ -849,13 +1022,26 @@ async function sendUsingPageUi(
       null,
       { timeout: 15_000 },
     );
+    const baseline = await page
+      .evaluate(() => {
+        const nodes = Array.from(
+          document.querySelectorAll('[data-message-type="assistant"]'),
+        );
+        return {
+          count: nodes.length,
+          ids: nodes
+            .map((node) => node.getAttribute("data-message-id"))
+            .filter(Boolean),
+        };
+      })
+      .catch(() => ({ count: 0, ids: [] }));
     await page.locator("#ChatSendButton").click();
 
     const deadline = Date.now() + timeoutMs;
     let emittedText = "";
     let latestSnapshot = null;
     while (Date.now() < deadline) {
-      const snapshot = await readUiAssistantSnapshot(page);
+      const snapshot = await readUiAssistantSnapshot(page, baseline);
       if (snapshot) {
         latestSnapshot = snapshot;
         if (snapshot.text && snapshot.text !== emittedText) {
@@ -1109,7 +1295,9 @@ async function ensureChatPage(bridge) {
 }
 
 async function readLoginState(page) {
-  return page.evaluate(async () => {
+  // The Tabbit SPA can navigate right after it looks ready (auth/model refresh), destroying the
+  // execution context. A single re-evaluate after the page settles keeps the session alive.
+  return evaluateTabbitPageWithNavigationRetry(page, async () => {
     const tabSignin = globalThis.chrome?.tabSignin;
     const hasTabSignin = Boolean(
       tabSignin && typeof tabSignin.getLoginState === "function",
@@ -2147,9 +2335,27 @@ function parseSseBlock(block) {
   return { event: eventName, data, raw };
 }
 
+function withAttemptId(id, reason, attempt) {
+  const base = cleanText(id) || `tab_${crypto.randomUUID()}`;
+  return `${base.slice(0, 40)}_${reason}${attempt}_${crypto.randomBytes(4).toString("hex")}`;
+}
+
 function directHttpFailure(status, bodyText, options = {}) {
   const detail = cleanText(bodyText).slice(0, 300);
   const promptChars = Number(options.promptChars || 0);
+
+  if (
+    status === 409 &&
+    /client_run_id|client_message_id/i.test(detail) &&
+    /already belongs to room/i.test(detail)
+  ) {
+    return {
+      ok: false,
+      error: "run_id_conflict",
+      detail: `Tabbit rejected a reused run id: ${detail}`,
+      source: "direct_api",
+    };
+  }
 
   if (status === 401 || status === 403) {
     return {
@@ -2405,6 +2611,10 @@ async function runDirectRequest(cookieHeader, options) {
   let text = "";
   let failure = null;
   let stop = false;
+  const startedAt = Date.now();
+  const eventCounts = new Map();
+  let sawCompleted = false;
+  let delivered = false;
 
   const handleBlock = (block) => {
     const entry = parseSseBlock(block);
@@ -2412,6 +2622,10 @@ async function runDirectRequest(cookieHeader, options) {
       return false;
     }
 
+    eventCounts.set(
+      entry.event,
+      (eventCounts.get(entry.event) || 0) + 1,
+    );
     const payload = entry.data?.payload || {};
     if (entry.event === "assistant_message_delta") {
       const delta =
@@ -2423,6 +2637,7 @@ async function runDirectRequest(cookieHeader, options) {
       if (delta) {
         text += delta;
         if (typeof onDelta === "function") {
+          delivered = true;
           onDelta(delta);
         }
       }
@@ -2444,6 +2659,7 @@ async function runDirectRequest(cookieHeader, options) {
     }
 
     if (entry.event === "run_completed") {
+      sawCompleted = true;
       if (payload.status && payload.status !== "COMPLETED") {
         failure = `Run status ${payload.status}`;
       }
@@ -2509,13 +2725,34 @@ async function runDirectRequest(cookieHeader, options) {
     };
   }
 
+  const eventSummary =
+    [...eventCounts.entries()].map(([name, count]) => `${name}:${count}`).join(",") ||
+    "none";
+  const streamDiagnostics = `events=${eventSummary} completed=${sawCompleted} textChars=${text.length} durationMs=${Date.now() - startedAt}`;
+
   if (!text.trim()) {
     return {
       ok: false,
-      error: "chatFinished_without_text",
-      detail: "Tabbit finished without returning text.",
+      error: sawCompleted ? "chatFinished_without_text" : "stream_incomplete",
+      detail: `Tabbit ${sawCompleted ? "finished" : "closed the stream"} without returning visible text (${streamDiagnostics}).`,
       source: "direct_api",
       roomId,
+      retryable: true,
+    };
+  }
+
+  if (!sawCompleted) {
+    // A stream that closes before run_completed has already streamed whatever it produced.
+    // Retrying would duplicate it, so report the truncation instead of guessing completion.
+    return {
+      ok: false,
+      error: "stream_incomplete",
+      detail: `Tabbit closed the stream before run_completed (${streamDiagnostics}).`,
+      source: "direct_api",
+      roomId,
+      partialText: text.trim(),
+      partialStreamed: delivered,
+      retryable: !delivered,
     };
   }
 
@@ -2557,6 +2794,9 @@ async function sendUsingDirectApi(
     let activeRoomId = roomId;
     let cookieRefreshed = false;
     let rateLimitRetries = 0;
+    let emptyRetries = 0;
+    let runIdConflicts = 0;
+    let runMessageId = cleanText(clientMessageId) || `tab_${crypto.randomUUID()}`;
 
     while (true) {
       if (isCancelled()) {
@@ -2591,7 +2831,7 @@ async function sendUsingDirectApi(
           effort,
           roomId: activeRoomId,
           keepRoom,
-          clientMessageId,
+          clientMessageId: runMessageId,
           signal: controller.signal,
         }),
         new Promise((_resolve, reject) => {
@@ -2629,6 +2869,31 @@ async function sendUsingDirectApi(
       if (result.error === "login_required" && !cookieRefreshed) {
         bridgeStats.authFailures += 1;
         cookieRefreshed = true;
+        continue;
+      }
+
+      if (result.error === "run_id_conflict") {
+        bridgeStats.retried += 1;
+        if (runIdConflicts < RUN_ID_CONFLICT_RETRIES) {
+          runIdConflicts += 1;
+          runMessageId = withAttemptId(clientMessageId, "id", runIdConflicts);
+          console.warn(
+            `[tabbit-direct] run id conflict, retry ${runIdConflicts}/${RUN_ID_CONFLICT_RETRIES} with a fresh id`,
+          );
+          continue;
+        }
+      }
+
+      if (result.retryable && emptyRetries < EMPTY_RESPONSE_RETRIES) {
+        bridgeStats.retried += 1;
+        emptyRetries += 1;
+        runMessageId = withAttemptId(clientMessageId, "empty", emptyRetries);
+        // Keep the room: with room reuse the prompt may contain only the new messages, so a
+        // fresh room would silently lose the earlier turns. A retry with the same history is
+        // safer than a context-free answer.
+        console.warn(
+          `[tabbit-direct] empty response (${result.error}), retry ${emptyRetries}/${EMPTY_RESPONSE_RETRIES}${activeRoomId ? ` room=${activeRoomId.slice(0, 8)}` : ""}: ${cleanText(result.detail).slice(0, 180)}`,
+        );
         continue;
       }
 
@@ -2868,6 +3133,11 @@ export async function sendPromptToTabbit({
           Date.now() >= directApiDisabledUntil &&
           !hasAttachments;
 
+        if (!directEligible) {
+          console.log(
+            `[tabbit-direct] skipped: enabled=${DIRECT_API_ENABLED} cooldown_ms=${Math.max(0, directApiDisabledUntil - Date.now())} attachments=${materializedAttachments.length}`,
+          );
+        }
         if (directEligible) {
           const directOptions = {
             prompt,
@@ -2901,6 +3171,25 @@ export async function sendPromptToTabbit({
             result = uiAllowed
               ? null
               : { ...result, failure_reason: "upstream_unavailable" };
+          }
+          if (
+            result &&
+            !result.ok &&
+            (result.error === "chatFinished_without_text" ||
+              result.error === "stream_incomplete" ||
+              result.error === "run_id_conflict") &&
+            !result.partialStreamed
+          ) {
+            // The direct channel accepted the run but produced no usable answer. Its id and
+            // room are still usable for later turns; only this attempt moves to the page.
+            const uiAllowed =
+              hasAttachments || requiresUiThinking || UI_FALLBACK_ENABLED;
+            console.warn(
+              `[tabbit-direct] no usable text (${result.error}); ${uiAllowed ? "falling back to the Tabbit page" : "returning the error"}`,
+            );
+            if (uiAllowed) {
+              result = null;
+            }
           }
         }
 

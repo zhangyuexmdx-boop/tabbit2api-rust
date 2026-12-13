@@ -74,6 +74,14 @@ export const TABBIT_PROMPT_TARGET_CHARS = Number(
 export const TABBIT_PROMPT_MAX_CHARS = Number(
   process.env.TABBIT_PROMPT_MAX_CHARS || (LEAN_PROMPT ? 14_000 : 20_500),
 );
+// Attachment turns run on the slow UI channel; a long prompt pushes generation past the
+// client's retry patience, so they get a smaller budget.
+export const TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS = Number(
+  process.env.TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS || 6_000,
+);
+export const TABBIT_ATTACHMENT_PROMPT_MAX_CHARS = Number(
+  process.env.TABBIT_ATTACHMENT_PROMPT_MAX_CHARS || 8_000,
+);
 
 const PROMPT_CONTEXT_SECTION_CHARS = Number(
   process.env.TABBIT_CONTEXT_SECTION_CHARS || (LEAN_PROMPT ? 4_000 : 8_000),
@@ -96,6 +104,12 @@ const ROOM_REUSE_ENABLED =
 const ROOM_SESSION_LIMIT = Number(process.env.TABBIT_ROOM_SESSIONS || 24);
 const ROOM_SESSION_TTL_MS = Number(
   process.env.TABBIT_ROOM_TTL_MS || 6 * 60 * 60_000,
+);
+// Tabbit rooms were observed failing near 266k-281k characters of history. Rotate a reused
+// room well before that, so a long agent conversation starts a fresh room instead of sending
+// a prompt into a room the model can no longer answer reliably.
+const ROOM_MAX_CONTEXT_CHARS = Number(
+  process.env.TABBIT_ROOM_MAX_CHARS || 180_000,
 );
 const ROOM_HISTORY_NOTE = [
   "This request continues an existing Tabbit room conversation.",
@@ -190,6 +204,7 @@ function loadRoomSessions() {
       roomSessions.set(key, {
         roomId: session.roomId,
         sentHashes: session.sentHashes,
+        sentChars: Number(session.sentChars || 0),
         toolsSignature: session.toolsSignature || "",
         updatedAt: Number(session.updatedAt || now),
       });
@@ -222,6 +237,13 @@ export function getSessionStats() {
 
 function hashPayload(value) {
   return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+// A Tabbit client_run_id is globally unique: reusing one that a previous attempt already
+// registered returns HTTP 409 ("already belongs to room ...") even when the new room is
+// different. Every send therefore gets its own id; retries must never replay a failed id.
+function uniqueClientMessageId(seed) {
+  return `tab_${hashPayload(seed).slice(0, 32)}_${crypto.randomBytes(6).toString("hex")}`;
 }
 
 function matchableMessages(messages) {
@@ -1810,6 +1832,12 @@ function renderStructuredPrompt(normalizedRequest, options = {}) {
 
 export function prepareStructuredPrompt(normalizedRequest) {
   const hasAttachments = Boolean(normalizedRequest.attachments?.length);
+  const targetChars = hasAttachments
+    ? Math.min(TABBIT_PROMPT_TARGET_CHARS, TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS)
+    : TABBIT_PROMPT_TARGET_CHARS;
+  const maxChars = hasAttachments
+    ? Math.min(TABBIT_PROMPT_MAX_CHARS, TABBIT_ATTACHMENT_PROMPT_MAX_CHARS)
+    : TABBIT_PROMPT_MAX_CHARS;
   const promptExtras = {
     taskReminder: compactPromptText(
       scrubAttachmentPaths(
@@ -1831,7 +1859,7 @@ export function prepareStructuredPrompt(normalizedRequest) {
     normalizedRequest,
     promptExtras,
   );
-  if (originalPrompt.length <= TABBIT_PROMPT_TARGET_CHARS) {
+  if (originalPrompt.length <= targetChars) {
     return {
       ok: true,
       prompt: originalPrompt,
@@ -1855,7 +1883,7 @@ export function prepareStructuredPrompt(normalizedRequest) {
   let omittedMessageCount = 0;
   let compactionLevel = 1;
 
-  if (prompt.length > TABBIT_PROMPT_TARGET_CHARS) {
+  if (prompt.length > targetChars) {
     const compactedHistory = compactConversationHistory(compactedRequest.messages);
     compactedRequest.messages = compactedHistory.messages;
     omittedMessageCount = compactedHistory.omittedMessageCount;
@@ -1899,7 +1927,7 @@ export function prepareStructuredPrompt(normalizedRequest) {
   ];
 
   for (const stage of stages) {
-    if (prompt.length <= TABBIT_PROMPT_TARGET_CHARS) {
+    if (prompt.length <= targetChars) {
       break;
     }
 
@@ -1931,23 +1959,24 @@ export function prepareStructuredPrompt(normalizedRequest) {
     }
   }
 
-  if (prompt.length > TABBIT_PROMPT_MAX_CHARS) {
-    prompt = renderEmergencyPrompt(normalizedRequest);
+  if (prompt.length > maxChars) {
+    prompt = renderEmergencyPrompt(normalizedRequest, maxChars);
     compactionLevel = Math.max(compactionLevel, 6);
   }
 
   return {
-    ok: prompt.length <= TABBIT_PROMPT_MAX_CHARS,
+    ok: prompt.length <= maxChars,
     prompt,
     originalChars: originalPrompt.length,
     sentChars: prompt.length,
     compacted: prompt !== originalPrompt,
     omittedMessageCount,
     compactionLevel,
+    limitChars: maxChars,
   };
 }
 
-function renderEmergencyPrompt(normalizedRequest) {
+function renderEmergencyPrompt(normalizedRequest, maxChars = TABBIT_PROMPT_MAX_CHARS) {
   const userText = scrubAttachmentPaths(
     latestPlainUserText(normalizedRequest),
     normalizedRequest,
@@ -1980,7 +2009,7 @@ function renderEmergencyPrompt(normalizedRequest) {
   }
 
   const prefix = `${header.join("\n")}\n\nUser request:\n`;
-  const budget = Math.max(0, TABBIT_PROMPT_MAX_CHARS - prefix.length);
+  const budget = Math.max(0, maxChars - prefix.length);
   const requestBudget = toolText
     ? Math.max(500, Math.floor(budget * 0.65))
     : budget;
@@ -2361,6 +2390,29 @@ function nativeAttachmentRetryMessage() {
 
 const inflightGatewayRuns = new Map();
 
+/// Attachments move out of `messages` during normalisation, so the request key has to hash them
+/// too; two different screenshots with the same text must never dedupe or replay into each other.
+function attachmentFingerprint(attachments) {
+  if (!Array.isArray(attachments) || attachments.length === 0) {
+    return "";
+  }
+  return attachments
+    .map((attachment) => {
+      const bytes =
+        typeof attachment?.bytes === "string" && attachment.bytes
+          ? crypto.createHash("sha256").update(attachment.bytes).digest("hex")
+          : "";
+      return [
+        attachment?.filename || "",
+        attachment?.mimeType || attachment?.mediaType || "",
+        String(attachment?.sizeBytes ?? ""),
+        attachment?.sourceUrl || attachment?.url || "",
+        bytes,
+      ].join(":");
+    })
+    .join("|");
+}
+
 function gatewayRequestKey(normalizedRequest) {
   try {
     const model = cleanText(
@@ -2371,6 +2423,7 @@ function gatewayRequestKey(normalizedRequest) {
       JSON.stringify(normalizedRequest.system || []),
       JSON.stringify(normalizedRequest.tools?.client || []),
       JSON.stringify(normalizedRequest.messages || []),
+      attachmentFingerprint(normalizedRequest.attachments),
     ].join("\u0000");
     return crypto.createHash("sha256").update(fingerprint).digest("hex");
   } catch {
@@ -2402,6 +2455,49 @@ function abortRace(signal, normalizedRequest) {
       { once: true },
     );
   });
+}
+
+/// A deduped run outlives any single subscriber: only the last client leaving aborts it.
+/// Attachment runs are slower than a client's retry patience, so they finish and cache instead.
+function linkClientSignal(signal, entry) {
+  if (!signal) {
+    return;
+  }
+  const onAbort = () => {
+    entry.abortedClients += 1;
+    if (
+      !entry.alwaysFinish &&
+      entry.abortedClients >= entry.clients &&
+      !entry.controller.signal.aborted
+    ) {
+      entry.controller.abort();
+    }
+  };
+  if (signal.aborted) {
+    onAbort();
+    return;
+  }
+  signal.addEventListener("abort", onAbort, { once: true });
+}
+
+const completedGatewayRuns = new Map();
+const COMPLETED_RUN_TTL_MS = 10 * 60 * 1000;
+const COMPLETED_RUN_MAX = 16;
+
+/// Clients time out and retry while a slow UI run is still going; hand them the finished answer.
+function rememberCompletedRun(key, result) {
+  if (!key || !result || result.error === "cancelled") {
+    return;
+  }
+  completedGatewayRuns.set(key, { at: Date.now(), result });
+  for (const [name, entry] of completedGatewayRuns) {
+    if (Date.now() - entry.at > COMPLETED_RUN_TTL_MS) {
+      completedGatewayRuns.delete(name);
+    }
+  }
+  while (completedGatewayRuns.size > COMPLETED_RUN_MAX) {
+    completedGatewayRuns.delete(completedGatewayRuns.keys().next().value);
+  }
 }
 
 function messageTextForChunks(message) {
@@ -2500,7 +2596,9 @@ async function sendDeltaChunks(
       roomId,
       keepRoom,
       signal,
-      clientMessageId: `tab_${hashPayload(`${roomId}:chunk:${index}`).slice(0, 40)}`,
+      clientMessageId: uniqueClientMessageId(
+        `${roomId}:chunk:${index}:${Date.now()}:${Math.random()}`,
+      ),
     });
     if (!result.ok) {
       return result;
@@ -2524,16 +2622,43 @@ export async function runGatewaySession(normalizedRequest, deps, options = {}) {
   sessionStats.requests += 1;
 
   const key = gatewayRequestKey(normalizedRequest);
+  // Only a slow agent-sized attachment run replays a finished answer; small requests stay live.
+  const cacheable =
+    Boolean(normalizedRequest.attachments?.length) &&
+    JSON.stringify(normalizedRequest.messages || []).length >= 12_000;
   if (key) {
+    const completed = cacheable ? completedGatewayRuns.get(key) : null;
+    if (completed && Date.now() - completed.at <= COMPLETED_RUN_TTL_MS) {
+      sessionStats.dedupeJoins += 1;
+      console.log("[tabbit-dedupe] replayed a finished identical request");
+      return completed.result;
+    }
     const existing = inflightGatewayRuns.get(key);
     if (existing) {
+      existing.clients += 1;
+      linkClientSignal(signal, existing);
       sessionStats.dedupeJoins += 1;
       console.log("[tabbit-dedupe] joined an identical in-flight request");
-      if (signal) {
-        return Promise.race([existing, abortRace(signal, normalizedRequest)]);
-      }
-      return existing;
+      return signal
+        ? Promise.race([existing.promise, abortRace(signal, normalizedRequest)])
+        : existing.promise;
     }
+  }
+
+  let runOptions = options;
+  let dedupeEntry = null;
+  if (key) {
+    dedupeEntry = {
+      clients: 1,
+      abortedClients: 0,
+      // The upload/UI path outlives a client's retry window; let it finish for the cache.
+      alwaysFinish: Boolean(normalizedRequest.attachments?.length),
+      controller: new AbortController(),
+      promise: null,
+    };
+    linkClientSignal(signal, dedupeEntry);
+    // The shared run listens to its own controller, not to one client's connection.
+    runOptions = { ...options, signal: dedupeEntry.controller.signal };
   }
 
   const conversationKey =
@@ -2542,12 +2667,15 @@ export async function runGatewaySession(normalizedRequest, deps, options = {}) {
       : "";
   const underlying = conversationKey
     ? withConversationLock(conversationKey, () =>
-        runSessionInternal(normalizedRequest, deps, options),
+        runSessionInternal(normalizedRequest, deps, runOptions),
       )
-    : runSessionInternal(normalizedRequest, deps, options);
+    : runSessionInternal(normalizedRequest, deps, runOptions);
 
   underlying.then(
     (result) => {
+      if (cacheable) {
+        rememberCompletedRun(key, result);
+      }
       if (result?.ok) {
         sessionStats.ok += 1;
       } else if (result?.error === "cancelled") {
@@ -2566,9 +2694,10 @@ export async function runGatewaySession(normalizedRequest, deps, options = {}) {
   );
 
   if (key) {
-    inflightGatewayRuns.set(key, underlying);
+    dedupeEntry.promise = underlying;
+    inflightGatewayRuns.set(key, dedupeEntry);
     const cleanup = () => {
-      if (inflightGatewayRuns.get(key) === underlying) {
+      if (inflightGatewayRuns.get(key) === dedupeEntry) {
         inflightGatewayRuns.delete(key);
       }
     };
@@ -2610,7 +2739,16 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
   if (roomKey) {
     trimRoomSessions(deps);
     roomSession = roomSessions.get(roomKey) || null;
-    if (roomSession && roomSession.toolsSignature !== currentToolsSignature) {
+    const roomTooLarge =
+      roomSession &&
+      Number(roomSession.sentChars || 0) >= ROOM_MAX_CONTEXT_CHARS;
+    if (
+      roomSession &&
+      (roomSession.toolsSignature !== currentToolsSignature || roomTooLarge)
+    ) {
+      console.log(
+        `[tabbit-room] rotating room=${roomSession.roomId?.slice(0, 8)} chars=${Number(roomSession.sentChars || 0)} reason=${roomTooLarge ? "context" : "tools"}`,
+      );
       roomSessions.delete(roomKey);
       scheduleRoomStateSave();
       if (roomSession.roomId && deps.deleteRoom) {
@@ -2626,9 +2764,9 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
     }
 
     const currentHashes = messageHashes(workingMessages);
-    const clientMessageId = `tab_${hashPayload(
-      `${roomKey || "noroom"}\u0000${currentHashes.join(",")}\u0000${iteration}`,
-    ).slice(0, 40)}`;
+    const clientMessageId = uniqueClientMessageId(
+      `${roomKey || "noroom"}\u0000${currentHashes.join(",")}\u0000${iteration}\u0000${Date.now()}\u0000${Math.random()}`,
+    );
     let reusedRoomId = "";
     let reusedDeltaCount = 0;
     let preparedPrompt = null;
@@ -2708,7 +2846,7 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
       return {
         ok: false,
         error: "prompt_too_large",
-        detail: `Structured prompt is ${preparedPrompt.sentChars} characters after safe compaction, exceeding Tabbit's observed ${TABBIT_PROMPT_MAX_CHARS}-character limit. Reduce the current user input, attachment metadata, tool schemas, or recent conversation context.`,
+        detail: `Structured prompt is ${preparedPrompt.sentChars} characters after safe compaction, exceeding the ${preparedPrompt.limitChars || TABBIT_PROMPT_MAX_CHARS}-character budget. Reduce the current user input, attachment metadata, tool schemas, or recent conversation context.`,
         requestedModelAlias: workingRequest.requestedModel,
         attemptedModels: [],
         fallbackHappened: false,
@@ -2745,6 +2883,9 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
         roomSession = {
           roomId: activeRoomId,
           sentHashes: currentHashes,
+          sentChars:
+            (reusedRoomId ? Number(roomSession?.sentChars || 0) : 0) +
+            preparedPrompt.sentChars,
           toolsSignature: currentToolsSignature,
           updatedAt: Date.now(),
         };

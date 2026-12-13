@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { safeWrite, safeEnd } from "./http-utils.js";
 
 function createTextItem(text, itemId = `msg_${crypto.randomUUID().replaceAll("-", "")}`) {
   return {
@@ -115,12 +116,17 @@ function writeSseEvent(res, event, data, sequenceNumber) {
     sequence_number: sequenceNumber,
     ...data,
   };
-  res.write(`event: ${event}\n`);
-  res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  safeWrite(res, `event: ${event}\n`);
+  safeWrite(res, `data: ${JSON.stringify(payload)}\n\n`);
 }
 
 function splitTextChunks(text) {
-  return text.match(/[\s\S]{1,80}/g) ?? [];
+  const characters = Array.from(text);
+  const chunks = [];
+  for (let index = 0; index < characters.length; index += 80) {
+    chunks.push(characters.slice(index, index + 80).join(""));
+  }
+  return chunks;
 }
 
 export function createTextResponseStream(res, body, model, options = {}) {
@@ -270,7 +276,7 @@ export function createTextResponseStream(res, body, model, options = {}) {
       nextSequenceNumber(),
     );
     ended = true;
-    res.end();
+    safeEnd(res);
   }
 
   function fail(message) {
@@ -294,7 +300,7 @@ export function createTextResponseStream(res, body, model, options = {}) {
       nextSequenceNumber(),
     );
     ended = true;
-    res.end();
+    safeEnd(res);
   }
 
   return {

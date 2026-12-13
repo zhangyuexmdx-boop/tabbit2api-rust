@@ -4,13 +4,19 @@ import {
   normalizeAnthropicRequest as normalizeAnthropicRequestCore,
   buildStructuredPrompt,
 } from "./session-core.js";
+import { safeWrite } from "./http-utils.js";
 
 function randomId(prefix) {
   return `${prefix}_${crypto.randomUUID().replaceAll("-", "")}`;
 }
 
 function chunkString(text, maxLength = 160) {
-  return text.match(new RegExp(`[\\s\\S]{1,${maxLength}}`, "g")) ?? [];
+  const characters = Array.from(text);
+  const chunks = [];
+  for (let index = 0; index < characters.length; index += maxLength) {
+    chunks.push(characters.slice(index, index + maxLength).join(""));
+  }
+  return chunks;
 }
 
 function blockToAnthropic(block) {
@@ -92,8 +98,8 @@ export function buildAnthropicResponse(normalizedRequest, sessionResult) {
 }
 
 function writeSseEvent(res, event, data) {
-  res.write(`event: ${event}\n`);
-  res.write(`data: ${JSON.stringify(data)}\n\n`);
+  safeWrite(res, `event: ${event}\n`);
+  safeWrite(res, `data: ${JSON.stringify(data)}\n\n`);
 }
 
 function contentBlockStartShape(block) {

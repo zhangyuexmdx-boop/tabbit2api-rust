@@ -6,6 +6,8 @@ const NUMERIC_BOUNDS = {
   TABBIT_RATE_LIMIT_RETRIES: [0, 10],
   TABBIT_PROMPT_TARGET_CHARS: [1000, 60000],
   TABBIT_PROMPT_MAX_CHARS: [1000, 60000],
+  TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS: [500, 60000],
+  TABBIT_ATTACHMENT_PROMPT_MAX_CHARS: [500, 60000],
   TABBIT_CONTEXT_SECTION_CHARS: [500, 60000],
   TABBIT_RECENT_MESSAGE_COUNT: [1, 100],
   TABBIT_ROOM_SESSIONS: [1, 200],
@@ -49,6 +51,16 @@ export function validateGatewayConfig(env = process.env) {
   if (max > 21_000) {
     warnings.push(
       "TABBIT_PROMPT_MAX_CHARS is above Tabbit's observed ~20500-character limit",
+    );
+  }
+
+  const attachmentTarget = Number(
+    env.TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS || 6_000,
+  );
+  const attachmentMax = Number(env.TABBIT_ATTACHMENT_PROMPT_MAX_CHARS || 8_000);
+  if (attachmentTarget > attachmentMax) {
+    warnings.push(
+      "TABBIT_ATTACHMENT_PROMPT_TARGET_CHARS should not exceed TABBIT_ATTACHMENT_PROMPT_MAX_CHARS",
     );
   }
 

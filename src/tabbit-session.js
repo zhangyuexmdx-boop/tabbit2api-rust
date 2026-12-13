@@ -33,6 +33,10 @@ function resolveHeadless(options) {
 export async function launchTabbitSession(profileDir, options = {}) {
   const headless = resolveHeadless(options);
   const args = [
+    // The machine may carry a system proxy that does not forward web.tabbit.com (the gateway's
+    // own HTTP client bypasses it too); Chromium honours it by default and the page fails with
+    // ERR_CONNECTION_CLOSED. The automation browser talks to the site directly.
+    "--no-proxy-server",
     "--no-first-run",
     "--disable-background-networking",
     "--disable-component-update",
@@ -60,7 +64,15 @@ export async function launchTabbitSession(profileDir, options = {}) {
 
 export async function openPage(context, targetUrl) {
   const page = await context.newPage();
-  await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  try {
+    await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  } catch (error) {
+    // The web app may redirect (last session) while this navigation is still settling.
+    if (!/interrupted by another navigation|ERR_ABORTED/i.test(String(error?.message || error))) {
+      throw error;
+    }
+    await page.waitForLoadState("domcontentloaded", { timeout: 15_000 }).catch(() => {});
+  }
   return page;
 }
 

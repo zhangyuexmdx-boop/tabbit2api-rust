@@ -3,6 +3,7 @@ import {
   collectChatAttachments,
   isOpenAiAttachmentPart,
 } from "./attachments.js";
+import { safeWrite, safeEnd } from "./http-utils.js";
 
 function randomId(prefix) {
   return `${prefix}_${crypto.randomUUID().replaceAll("-", "")}`;
@@ -290,11 +291,17 @@ export function buildChatCompletionResponse(normalizedRequest, sessionResult) {
 }
 
 function writeSseEvent(res, payload) {
-  res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  safeWrite(res, `data: ${JSON.stringify(payload)}\n\n`);
 }
 
 function splitTextChunks(text) {
-  return text.match(/[\s\S]{1,80}/g) ?? [];
+  // Arrays of code points, not UTF-16 units: a regex split can cut an emoji in half.
+  const characters = Array.from(text);
+  const chunks = [];
+  for (let index = 0; index < characters.length; index += 80) {
+    chunks.push(characters.slice(index, index + 80).join(""));
+  }
+  return chunks;
 }
 
 export function streamChatCompletionResponse(
@@ -375,6 +382,6 @@ export function streamChatCompletionResponse(
     });
   }
 
-  res.write("data: [DONE]\n\n");
-  res.end();
+  safeWrite(res, "data: [DONE]\n\n");
+  safeEnd(res);
 }

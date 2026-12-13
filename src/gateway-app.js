@@ -11,6 +11,8 @@ import {
   writeJson,
   writeOpenAiError,
   writeAnthropicError,
+  safeWrite,
+  safeEnd,
   writeAuthenticationError,
   isAuthorized,
   isAnthropicRequest,
@@ -323,47 +325,49 @@ async function handleOpenAiResponses(req, res, deps) {
       connection: "keep-alive",
       "content-type": "text/event-stream; charset=utf-8",
     });
-    res.write(": connected\n\n");
+    safeWrite(res, ": connected\n\n");
     const heartbeat = setInterval(() => {
-      if (!res.writableEnded) {
-        res.write(": keep-alive\n\n");
-      }
+      safeWrite(res, ": keep-alive\n\n");
     }, 10_000);
 
     let sessionResult;
     try {
       sessionResult = await deps.runGatewaySession(normalized, { signal });
+    } catch (error) {
+      // Headers are already out; report the failure in-band instead of leaking the throw.
+      console.error(
+        `[tabbit-gateway] stream session failed: ${
+          error instanceof Error ? error.stack || error.message : String(error)
+        }`,
+      );
+      sessionResult = {
+        ok: false,
+        error: "upstream_error",
+        detail: error instanceof Error ? error.message : String(error),
+      };
     } finally {
       clearInterval(heartbeat);
     }
     logRouteResult(sessionResult, body.model || "tabbit/priority");
 
     if (sessionResult.error === "cancelled" || signal.aborted) {
-      try {
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeEnd(res);
       return;
     }
 
     if (!sessionResult.ok) {
-      try {
-        res.write("event: error\n");
-        res.write(
-          `data: ${JSON.stringify({
-            type: "error",
-            error: {
-              message:
-                sessionResult.detail || "Tabbit bridge request failed.",
-              type: openAiErrorTypeForResult(sessionResult),
-            },
-          })}\n\n`,
-        );
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeWrite(res, "event: error\n");
+      safeWrite(
+        res,
+        `data: ${JSON.stringify({
+          type: "error",
+          error: {
+            message: sessionResult.detail || "Tabbit bridge request failed.",
+            type: openAiErrorTypeForResult(sessionResult),
+          },
+        })}\n\n`,
+      );
+      safeEnd(res);
       return;
     }
 
@@ -455,7 +459,8 @@ async function handleOpenAiChatCompletions(req, res, deps) {
       "content-type": "text/event-stream; charset=utf-8",
     });
     const created = Math.floor(Date.now() / 1000);
-    res.write(
+    safeWrite(
+      res,
       `data: ${JSON.stringify({
         id: `chatcmpl_${Date.now().toString(36)}`,
         object: "chat.completion.chunk",
@@ -472,51 +477,69 @@ async function handleOpenAiChatCompletions(req, res, deps) {
       })}\n\n`,
     );
     const heartbeat = setInterval(() => {
-      if (!res.writableEnded) {
-        res.write(": keep-alive\n\n");
-      }
+      safeWrite(res, ": keep-alive\n\n");
     }, 10_000);
 
     let sessionResult;
     try {
       sessionResult = await deps.runGatewaySession(normalized, { signal });
+    } catch (error) {
+      // The SSE headers are already out, so an exception cannot become an HTTP error response.
+      // Turn it into a failed result the stream path reports, instead of letting it escape.
+      console.error(
+        `[tabbit-gateway] chat stream session failed: ${
+          error instanceof Error ? error.stack || error.message : String(error)
+        }`,
+      );
+      sessionResult = {
+        ok: false,
+        error: "upstream_error",
+        detail: error instanceof Error ? error.message : String(error),
+      };
     } finally {
       clearInterval(heartbeat);
     }
     logRouteResult(sessionResult, normalized.publicModel);
 
     if (sessionResult.error === "cancelled" || signal.aborted) {
-      try {
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeEnd(res);
       return;
     }
 
     if (!sessionResult.ok) {
-      try {
-        res.write(
-          `data: ${JSON.stringify({
-            error: {
-              message:
-                sessionResult.detail || "Tabbit bridge request failed.",
-              type: openAiErrorTypeForResult(sessionResult),
-            },
-          })}\n\n`,
-        );
-        res.write("data: [DONE]\n\n");
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeWrite(
+        res,
+        `data: ${JSON.stringify({
+          error: {
+            message: sessionResult.detail || "Tabbit bridge request failed.",
+            type: openAiErrorTypeForResult(sessionResult),
+          },
+        })}\n\n`,
+      );
+      safeWrite(res, "data: [DONE]\n\n");
+      safeEnd(res);
       return;
     }
 
-    streamChatCompletionResponse(res, normalized, sessionResult, {
-      preopened: true,
-      includeRole: false,
-    });
+    try {
+      streamChatCompletionResponse(res, normalized, sessionResult, {
+        preopened: true,
+        includeRole: false,
+      });
+    } catch (error) {
+      console.error(
+        `[tabbit-gateway] chat stream write failed: ${
+          error instanceof Error ? error.stack || error.message : String(error)
+        }`,
+      );
+      if (!res.writableEnded) {
+        try {
+          res.end();
+        } catch {
+          // Client already disconnected.
+        }
+      }
+    }
     return;
   }
 
@@ -787,16 +810,26 @@ async function handleAnthropicMessages(req, res, deps) {
       connection: "keep-alive",
       "content-type": "text/event-stream; charset=utf-8",
     });
-    res.write(": connected\n\n");
+    safeWrite(res, ": connected\n\n");
     const heartbeat = setInterval(() => {
-      if (!res.writableEnded) {
-        res.write(": keep-alive\n\n");
-      }
+      safeWrite(res, ": keep-alive\n\n");
     }, 10_000);
 
     let sessionResult;
     try {
       sessionResult = await deps.runGatewaySession(normalized, { signal });
+    } catch (error) {
+      // Headers are already out; report the failure in-band instead of leaking the throw.
+      console.error(
+        `[tabbit-gateway] stream session failed: ${
+          error instanceof Error ? error.stack || error.message : String(error)
+        }`,
+      );
+      sessionResult = {
+        ok: false,
+        error: "upstream_error",
+        detail: error instanceof Error ? error.message : String(error),
+      };
     } finally {
       clearInterval(heartbeat);
     }
@@ -806,31 +839,23 @@ async function handleAnthropicMessages(req, res, deps) {
     );
 
     if (sessionResult.error === "cancelled" || signal.aborted) {
-      try {
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeEnd(res);
       return;
     }
 
     if (!sessionResult.ok) {
-      try {
-        res.write("event: error\n");
-        res.write(
-          `data: ${JSON.stringify({
-            type: "error",
-            error: {
-              type: anthropicErrorTypeForResult(sessionResult),
-              message:
-                sessionResult.detail || "Tabbit bridge request failed.",
-            },
-          })}\n\n`,
-        );
-        res.end();
-      } catch {
-        // Client already disconnected.
-      }
+      safeWrite(res, "event: error\n");
+      safeWrite(
+        res,
+        `data: ${JSON.stringify({
+          type: "error",
+          error: {
+            type: anthropicErrorTypeForResult(sessionResult),
+            message: sessionResult.detail || "Tabbit bridge request failed.",
+          },
+        })}\n\n`,
+      );
+      safeEnd(res);
       return;
     }
 
@@ -911,8 +936,19 @@ export function createGatewayApp(overrides = {}) {
   const apiKey = overrides.apiKey || process.env.TABBIT_API_KEY || "sk-tabbit-local";
 
   return async function app(req, res) {
+    // A client that disappears mid-answer emits `error` on the response. With no listener that
+    // throw is uncaught, so one dropped connection would end the whole gateway.
+    res.on("error", (error) => {
+      console.error(`[tabbit-gateway] response error: ${error?.message || error}`);
+    });
     try {
       const pathname = normalizedPathname(req);
+
+      // Liveness for the Rust front door: answers without touching the browser bridge.
+      if (req.method === "GET" && pathname === "/__rust/alive") {
+        writeJson(res, 200, { ok: true, pid: process.pid });
+        return;
+      }
 
       if (req.method === "GET" && pathname === "/health") {
         await handleHealth(res, deps);
@@ -1141,22 +1177,29 @@ export function createGatewayApp(overrides = {}) {
 
       writeJson(res, 404, { error: "not_found" });
     } catch (error) {
-      if (isAnthropicRequest(req)) {
-        writeAnthropicError(
-          res,
-          400,
-          error instanceof Error ? error.message : String(error),
-          "invalid_request_error",
-        );
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(
+        `[tabbit-gateway] request failed: ${
+          error instanceof Error ? error.stack || error.message : message
+        }`,
+      );
+      if (res.headersSent) {
+        if (!res.writableEnded) {
+          try {
+            res.end();
+          } catch {
+            // Client already disconnected.
+          }
+        }
         return;
       }
 
-      writeOpenAiError(
-        res,
-        400,
-        error instanceof Error ? error.message : String(error),
-        "invalid_request_error",
-      );
+      if (isAnthropicRequest(req)) {
+        writeAnthropicError(res, 400, message, "invalid_request_error");
+        return;
+      }
+
+      writeOpenAiError(res, 400, message, "invalid_request_error");
     }
   };
 }
