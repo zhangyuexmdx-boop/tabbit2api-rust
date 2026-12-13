@@ -1009,6 +1009,7 @@ dependencies = [
  "anthropic-rs",
  "attachments-rs",
  "axum",
+ "futures-util",
  "mimalloc",
  "models-rs",
  "openai-chat-rs",

@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 attachments-rs = { path = "../attachments-rs", default-features = false }
 axum = "0.8"
+futures-util = "0.3"
 mimalloc = { version = "0.1", default-features = false }
 reqwest = { version = "0.12.4", default-features = false }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

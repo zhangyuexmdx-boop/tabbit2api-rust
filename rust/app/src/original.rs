@@ -49,9 +49,12 @@ pub fn report_fallbacks() {
 /// The original server, started on a free port of its own.
 #[derive(Clone)]
 pub struct Original {
-    base: String,
+    /// Interior mutability: a replacement original answers on a new port.
+    base: Arc<std::sync::RwLock<String>>,
     client: reqwest::Client,
     child: Arc<Running>,
+    /// Serialises restarts, so concurrent fallbacks start one original, not several.
+    restart: Arc<tokio::sync::Mutex<()>>,
 }
 
 /// Headers a hop-by-hop transport owns, which the original sets itself.
@@ -100,7 +103,7 @@ impl Original {
     ) -> Result<serde_json::Value, String> {
         let mut request = self
             .client
-            .request(method, format!("{}{path}", self.base))
+            .request(method, format!("{}{path}", self.base()))
             .body(body);
         for (name, value) in headers {
             let lower = name.as_str().to_ascii_lowercase();
@@ -151,6 +154,26 @@ impl Running {
         slot.as_mut()?.try_wait().ok().flatten()
     }
 
+    fn alive(&self) -> bool {
+        let Ok(mut slot) = self.0.lock() else {
+            return false;
+        };
+        match slot.as_mut() {
+            Some(child) => matches!(child.try_wait(), Ok(None)),
+            None => false,
+        }
+    }
+
+    fn take(&self) -> Option<Child> {
+        self.0.lock().ok()?.take()
+    }
+
+    fn replace(&self, child: Child) {
+        if let Ok(mut slot) = self.0.lock() {
+            *slot = Some(child);
+        }
+    }
+
     fn stop(&self) {
         self.signal("-KILL");
         if let Ok(mut slot) = self.0.lock()
@@ -172,6 +195,10 @@ impl Drop for Running {
 /// once it serves, the open requests finish before it stops.
 static STOPPING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn stopping() -> bool {
+    STOPPING.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 /// A port free on both loopback addresses.
 fn free_port() -> u16 {
@@ -197,6 +224,19 @@ impl Original {
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("an HTTP client");
+        let (base, child) = Self::spawn(&client).await.expect("starting the original");
+        let original = Original {
+            base: Arc::new(std::sync::RwLock::new(base)),
+            client,
+            child: Arc::new(Running(Mutex::new(Some(child)))),
+            restart: Arc::new(tokio::sync::Mutex::new(())),
+        };
+        let _ = RUNNING.set(original.clone());
+        original
+    }
+
+    /// Starts one original on a fresh port and waits until it answers.
+    async fn spawn(client: &reqwest::Client) -> Result<(String, Child), String> {
         let (program, rest) = RUN.split_first().expect("the original's command");
         let mut attempt = 0;
         'start: loop {
@@ -224,9 +264,10 @@ impl Original {
                     signal(SignalKind::terminate()).expect("a SIGTERM handler"),
                 )
             };
-            let running = Arc::new(Running(Mutex::new(Some(
-                command.spawn().expect("starting the original"),
-            ))));
+            let child = command
+                .spawn()
+                .map_err(|error| format!("starting the original: {error}"))?;
+            let running = Arc::new(Running(Mutex::new(Some(child))));
             #[cfg(unix)]
             {
                 let running = Arc::downgrade(&running);
@@ -280,7 +321,7 @@ impl Original {
                     }
                 }
                 if STOPPING.load(std::sync::atomic::Ordering::Relaxed) {
-                    panic!("stopped before the original listened on port {port}");
+                    return Err(format!("stopped before the original listened on port {port}"));
                 }
                 if let Some(status) = running.exited() {
                     let taken = std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
@@ -288,24 +329,93 @@ impl Original {
                     if taken && attempt < 3 {
                         continue 'start;
                     }
-                    panic!("the original exited ({status}) before listening on port {port}");
+                    return Err(format!(
+                        "the original exited ({status}) before listening on port {port}"
+                    ));
                 }
                 if let Some(host) = up {
                     STARTED.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let original = Original {
-                        base: format!("http://{host}:{port}"),
-                        client,
-                        child: running,
-                    };
-                    let _ = RUNNING.set(original.clone());
-                    return original;
+                    let child = running
+                        .take()
+                        .ok_or_else(|| "the original's process went missing".to_string())?;
+                    return Ok((format!("http://{host}:{port}"), child));
                 }
                 if !deadline.is_none_or(|d| Instant::now() < d) {
-                    panic!("the original did not listen on port {port}");
+                    return Err(format!("the original did not listen on port {port}"));
                 }
                 tokio::time::sleep(Duration::from_millis(50)).await;
             }
         }
+    }
+
+    /// The original's current base URL, which changes when a replacement starts.
+    fn base(&self) -> String {
+        self.base
+            .read()
+            .map(|base| base.clone())
+            .unwrap_or_default()
+    }
+
+    /// Restarts an original that has exited; `false` when it was alive or the restart failed.
+    pub async fn restart_if_dead(&self) -> bool {
+        let _guard = self.restart.lock().await;
+        if self.child.alive() {
+            return false;
+        }
+        let _ = self.child.take();
+        eprintln!("front door: the original exited; starting a replacement");
+        self.replace_original().await
+    }
+
+    /// Answers a lightweight liveness probe; a hung original still owns its port.
+    pub async fn responsive(&self) -> bool {
+        let base = self.base();
+        if base.is_empty() {
+            return false;
+        }
+        let probe = self
+            .client
+            .get(format!("{base}/__rust/alive"))
+            .timeout(Duration::from_secs(3))
+            .send();
+        matches!(
+            tokio::time::timeout(Duration::from_secs(4), probe).await,
+            Ok(Ok(answer)) if answer.status().is_success()
+        )
+    }
+
+    /// Replaces a live but unresponsive original.
+    pub async fn restart(&self) -> bool {
+        let _guard = self.restart.lock().await;
+        self.child.stop();
+        let _ = self.child.take();
+        eprintln!("front door: the original stopped answering; restarting");
+        self.replace_original().await
+    }
+
+    async fn replace_original(&self) -> bool {
+        match Self::spawn(&self.client).await {
+            Ok((base, child)) => {
+                if let Ok(mut slot) = self.base.write() {
+                    *slot = base.clone();
+                }
+                self.child.replace(child);
+                eprintln!("front door: the original is serving at {base}");
+                true
+            }
+            Err(error) => {
+                eprintln!("front door: could not restart the original: {error}");
+                false
+            }
+        }
+    }
+
+    /// Restarts the original when it has exited; a cheap check while it is alive.
+    pub async fn ensure_alive(&self) -> bool {
+        if self.child.alive() {
+            return false;
+        }
+        self.restart_if_dead().await
     }
 
     pub fn stop(&self) {
@@ -402,10 +512,9 @@ pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
     };
     let method = parts.method.to_string();
     let sent = journal::enabled().then(|| body.clone());
-    let mut request = original
-        .client
-        .request(parts.method, format!("{}{target}", original.base))
-        .body(body);
+    // A crashed original is replaced before the request and once more on a connection failure,
+    // so a dead child no longer turns every fallback into a 502 until a manual restart.
+    let _ = original.ensure_alive().await;
     let conn_headers: Vec<String> = parts
         .headers
         .get_all(header::CONNECTION)
@@ -414,51 +523,63 @@ pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
         .flat_map(|s| s.split(','))
         .map(|h| h.trim().to_ascii_lowercase())
         .collect();
-    for (name, value) in &parts.headers {
-        let lower = name.as_str().to_ascii_lowercase();
-        let hop = matches!(
-            lower.as_str(),
-            "host"
-                | "connection"
-                | "keep-alive"
-                | "proxy-connection"
-                | "proxy-authenticate"
-                | "proxy-authorization"
-                | "te"
-                | "trailer"
-                | "transfer-encoding"
-                | "upgrade"
-                | "content-length"
-        ) || conn_headers.iter().any(|h| h == &lower);
-        if !hop {
-            request = request.header(name, value);
-        }
-    }
-    match request.send().await {
-        Ok(answer) => {
-            let status = answer.status();
-            let mut response = Response::builder().status(status);
-            for (name, value) in answer.headers() {
-                if name != header::TRANSFER_ENCODING && name != header::CONNECTION {
-                    response = response.header(name, value);
-                }
+    let mut last_error = String::new();
+    for attempt in 0..2 {
+        let mut request = original
+            .client
+            .request(parts.method.clone(), format!("{}{target}", original.base()))
+            .body(body.clone());
+        for (name, value) in &parts.headers {
+            let lower = name.as_str().to_ascii_lowercase();
+            let hop = matches!(
+                lower.as_str(),
+                "host"
+                    | "connection"
+                    | "keep-alive"
+                    | "proxy-connection"
+                    | "proxy-authenticate"
+                    | "proxy-authorization"
+                    | "te"
+                    | "trailer"
+                    | "transfer-encoding"
+                    | "upgrade"
+                    | "content-length"
+            ) || conn_headers.iter().any(|h| h == &lower);
+            if !hop {
+                request = request.header(name, value);
             }
-            // The body is streamed through, so the journal notes the status the original
-            // announced: a body that breaks off later reaches the client under that status too.
-            journal_http(&method, &target, &sent, Some(status.as_u16())).await;
-            response
-                .body(Body::new(reqwest::Body::from(answer)))
-                .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response())
         }
-        Err(e) => {
-            journal_http(&method, &target, &sent, None).await;
-            (
-                StatusCode::BAD_GATEWAY,
-                format!("front door: the original did not answer: {e}"),
-            )
-                .into_response()
+        match request.send().await {
+            Ok(answer) => {
+                let status = answer.status();
+                let mut response = Response::builder().status(status);
+                for (name, value) in answer.headers() {
+                    if name != header::TRANSFER_ENCODING && name != header::CONNECTION {
+                        response = response.header(name, value);
+                    }
+                }
+                // The body is streamed through, so the journal notes the status the original
+                // announced: a body that breaks off later reaches the client under that status too.
+                journal_http(&method, &target, &sent, Some(status.as_u16())).await;
+                return response
+                    .body(Body::new(reqwest::Body::from(answer)))
+                    .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response());
+            }
+            Err(error) => {
+                last_error = error.to_string();
+                if attempt == 0 && original.restart_if_dead().await {
+                    continue;
+                }
+                break;
+            }
         }
     }
+    journal_http(&method, &target, &sent, None).await;
+    (
+        StatusCode::BAD_GATEWAY,
+        format!("front door: the original did not answer: {last_error}"),
+    )
+        .into_response()
 }
 
 #[allow(dead_code)]

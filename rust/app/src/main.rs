@@ -26,6 +26,32 @@ async fn main() {
         let _ = tcp.set_nodelay(true);
     });
     let original = original::Original::start().await;
+    // Keep the original alive: a Node gateway that crashed used to leave every fallback at 502
+    // until someone restarted the whole service.
+    let watcher = original.clone();
+    tokio::spawn(async move {
+        let mut missed_liveness = 0u32;
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+            if original::stopping() {
+                break;
+            }
+            if watcher.ensure_alive().await {
+                missed_liveness = 0;
+                continue;
+            }
+            if watcher.responsive().await {
+                missed_liveness = 0;
+                continue;
+            }
+            // Three misses (~9s plus probe budget) mean the process is wedged, not busy.
+            missed_liveness += 1;
+            if missed_liveness >= 3 {
+                let _ = watcher.restart().await;
+                missed_liveness = 0;
+            }
+        }
+    });
     let app = units::router().with_state(original.clone());
     let serving = axum::serve(listener, app).with_graceful_shutdown(shutdown_signal());
     tokio::select! {

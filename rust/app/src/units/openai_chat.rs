@@ -4,12 +4,16 @@
 //! with `x-rust-route: chat` and returns both the session and the normalized request.
 
 use std::collections::HashMap;
+use std::convert::Infallible;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use axum::body::Body;
+use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header, request::Parts};
 use axum::response::{IntoResponse, Response};
+use futures_util::stream;
 use serde_json::{Map, Value, json};
+use tokio::sync::mpsc;
 
 use crate::http;
 use crate::original;
@@ -27,17 +31,35 @@ pub async fn handle(_route: &str, _params: HashMap<String, String>, req: Request
     let bytes = bytes.to_vec();
     let request_body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Object(Map::new()));
 
-    // The original writes the stream straight to `res`; `streamChatCompletionResponse` is not on
-    // the hot path, so streaming stays with the original.
-    if truthy(read(&request_body, "stream")) {
-        return proxy(parts, bytes).await;
-    }
-
     // See `openai_responses`: an attachment the original rejects is a 400, not a failed session.
-    if let Err(message) =
-        attachments_rs::port::collect_chat_attachments(read(&request_body, "messages").clone())
-    {
-        return openai_error(400, &message, "invalid_request_error", HeaderMap::new());
+    let attachment_list = match attachments_rs::port::collect_chat_attachments(
+        read(&request_body, "messages").clone(),
+    ) {
+        Ok(list) => list,
+        Err(message) => {
+            return openai_error(400, &message, "invalid_request_error", HeaderMap::new());
+        }
+    };
+
+    // Text streaming is shaped here: the session still runs in the original, but the SSE frames
+    // (role chunk, 10s keep-alive, answer chunks) come from the front door. Attachment streams
+    // need the page uploader, so they stay proxied.
+    if truthy(read(&request_body, "stream")) {
+        let has_attachments = attachment_list
+            .as_array()
+            .is_some_and(|items| !items.is_empty());
+        if !has_attachments {
+            if let Some(original) = original::running() {
+                let _ = original.ensure_alive().await;
+                let public_model = read(&request_body, "model")
+                    .as_str()
+                    .filter(|model| !model.is_empty())
+                    .unwrap_or("tabbit/priority")
+                    .to_string();
+                return stream_chat(headers, bytes.clone(), public_model).await;
+            }
+        }
+        return proxy(parts, bytes).await;
     }
 
     let session = match session(&headers, &bytes).await {
@@ -105,6 +127,222 @@ async fn proxy(parts: Parts, bytes: Vec<u8>) -> Response {
         Request::from_parts(parts, Body::from(bytes)),
     )
     .await
+}
+
+const STREAM_PING: &[u8] = b": keep-alive\n\n";
+const STREAM_DONE: &[u8] = b"data: [DONE]\n\n";
+
+fn sse_json(payload: Value) -> Bytes {
+    Bytes::from(format!("data: {payload}\n\n"))
+}
+
+fn unix_millis() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis())
+}
+
+fn unix_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// Splits on character boundaries so a multi-byte glyph never breaks a JSON chunk.
+fn chunk_by_chars(text: &str, limit: usize) -> Vec<String> {
+    let mut chunks = Vec::new();
+    let mut current = String::new();
+    let mut count = 0;
+    for character in text.chars() {
+        current.push(character);
+        count += 1;
+        if count >= limit {
+            chunks.push(std::mem::take(&mut current));
+            count = 0;
+        }
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
+}
+
+async fn send_chunk(
+    tx: &mpsc::Sender<Result<Bytes, Infallible>>,
+    base: &Value,
+    delta: Value,
+    finish: Value,
+) -> bool {
+    let mut payload = base.clone();
+    if let Value::Object(map) = &mut payload {
+        map.insert(
+            "choices".to_string(),
+            Value::Array(vec![json!({
+                "index": 0,
+                "delta": delta,
+                "logprobs": null,
+                "finish_reason": finish,
+            })]),
+        );
+    }
+    tx.send(Ok(sse_json(payload))).await.is_ok()
+}
+
+fn stream_error_payload(session: &Value) -> Value {
+    let detail = read(session, "detail")
+        .as_str()
+        .filter(|text| !text.is_empty())
+        .unwrap_or("Tabbit bridge request failed.");
+    json!({"error": {"message": detail, "type": error_type_for_result(session)}})
+}
+
+/// Shapes chat-completions SSE around the original's finished session, so one forwarding layer
+/// (the original's own SSE writer) is gone for every text request.
+async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -> Response {
+    let (tx, rx) = mpsc::channel::<Result<Bytes, Infallible>>(16);
+    tokio::spawn(async move {
+        let id = format!("chatcmpl_{}", unix_millis());
+        let created = unix_seconds();
+        let role = json!({
+            "id": id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": public_model,
+            "choices": [{
+                "index": 0,
+                "delta": {"role": "assistant"},
+                "logprobs": null,
+                "finish_reason": null,
+            }],
+        });
+        if tx.send(Ok(sse_json(role))).await.is_err() {
+            return;
+        }
+
+        let mut ping = tokio::time::interval(Duration::from_secs(10));
+        ping.tick().await;
+        let session = tokio::select! {
+            result = session(&headers, &bytes) => Some(result),
+            _ = async {
+                loop {
+                    ping.tick().await;
+                    if tx.send(Ok(Bytes::from_static(STREAM_PING))).await.is_err() {
+                        break;
+                    }
+                }
+            } => None,
+        };
+
+        let session = match session {
+            Some(Ok(value)) => value,
+            Some(Err(message)) => {
+                let payload = json!({
+                    "error": {
+                        "message": format!("front door: the original did not answer: {message}"),
+                        "type": "upstream_error",
+                    },
+                });
+                let _ = tx.send(Ok(sse_json(payload))).await;
+                let _ = tx.send(Ok(Bytes::from_static(STREAM_DONE))).await;
+                return;
+            }
+            None => return,
+        };
+
+        if let Value::Object(rejected) = read(&session, "rejected") {
+            let message = rejected
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("Invalid request.");
+            let kind = rejected
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or("invalid_request_error");
+            let payload = json!({"error": {"message": message, "type": kind}});
+            let _ = tx.send(Ok(sse_json(payload))).await;
+            let _ = tx.send(Ok(Bytes::from_static(STREAM_DONE))).await;
+            return;
+        }
+
+        if truthy(read(&session, "aborted")) || error_field(&session, "error") == "cancelled" {
+            return;
+        }
+
+        if !truthy(read(&session, "ok")) {
+            let _ = tx.send(Ok(sse_json(stream_error_payload(&session)))).await;
+            let _ = tx.send(Ok(Bytes::from_static(STREAM_DONE))).await;
+            return;
+        }
+
+        let model = read(&session, "selectedModel")
+            .as_str()
+            .filter(|text| !text.is_empty())
+            .unwrap_or(&public_model)
+            .to_string();
+        let blocks = read(&session, "contentBlocks")
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let text = blocks
+            .iter()
+            .filter(|block| block.get("type").and_then(Value::as_str) == Some("text"))
+            .filter_map(|block| block.get("text").and_then(Value::as_str))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let text = text.trim().to_string();
+        let tool_calls: Vec<Value> = blocks
+            .iter()
+            .filter(|block| block.get("type").and_then(Value::as_str) == Some("tool_use"))
+            .map(|block| {
+                json!({
+                    "id": block.get("id").and_then(Value::as_str).unwrap_or(""),
+                    "type": "function",
+                    "function": {
+                        "name": block.get("name").and_then(Value::as_str).unwrap_or(""),
+                        "arguments": block
+                            .get("input")
+                            .cloned()
+                            .unwrap_or(Value::Object(Map::new()))
+                            .to_string(),
+                    },
+                })
+            })
+            .collect();
+
+        let base = json!({
+            "id": id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": model,
+            "system_fingerprint": null,
+        });
+
+        if tool_calls.is_empty() {
+            for piece in chunk_by_chars(&text, 80) {
+                if !send_chunk(&tx, &base, json!({"content": piece}), Value::Null).await {
+                    return;
+                }
+            }
+            let _ = send_chunk(&tx, &base, json!({}), json!("stop")).await;
+        } else {
+            if !send_chunk(&tx, &base, json!({"tool_calls": tool_calls}), Value::Null).await {
+                return;
+            }
+            let _ = send_chunk(&tx, &base, json!({}), json!("tool_calls")).await;
+        }
+        let _ = tx.send(Ok(Bytes::from_static(STREAM_DONE))).await;
+    });
+
+    let body = Body::from_stream(stream::unfold(rx, |mut rx| async move {
+        rx.recv().await.map(|item| (item, rx))
+    }));
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/event-stream; charset=utf-8")
+        .header(header::CACHE_CONTROL, "no-cache")
+        .header(header::CONNECTION, "keep-alive")
+        .body(body)
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
 /// The session the original would run for this body, normalized as chat completions.

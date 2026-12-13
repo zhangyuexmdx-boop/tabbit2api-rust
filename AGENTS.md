@@ -6,7 +6,7 @@
 
 - Tabbit2API Rust 是本地运行的 Tabbit -> OpenAI / Anthropic 兼容网关。
 - 它通过 Playwright 驱动本机已安装并已登录的 Tabbit 客户端，把 Tabbit Web Chat 能力封装为本地 HTTP / WebSocket 接口。
-- 生产入口是 Rust 前门 `rust/app`：它接管鉴权、附件校验、`/v1/models` 和非流式成型，并把未移植的会话与流式通道交给同一仓库的 Node 网关。
+- 生产入口是 Rust 前门 `rust/app`：它接管鉴权、附件校验、`/v1/models`、非流式成型，以及**无附件 chat 流式的 SSE 成型**（会话仍由 Node 执行，经 `/__rust/session` 返回）；带附件的流式与全部浏览器/网页会话仍交给同一仓库的 Node 网关。前门以 `/__rust/alive` 探测 Node 活性，子进程退出或连续无响应会自动重启。
 - 它不是官方 Tabbit API，也不是托管服务；默认只应作为单机本地桥接方案使用。
 - 不要默认把网关暴露到公网，也不要把本地 `TABBIT_API_KEY` / `sk-tabbit-local` 解释为 Tabbit、OpenAI 或 Anthropic 官方密钥。
 
