@@ -1,0 +1,209 @@
+{"fn":"extractBearerToken","args":["x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[null],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[[3,1,2]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[true],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[[]],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[null],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[{"a":"b"}],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[{}],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[0],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[["a",1]],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":["x"],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"extractAnthropicApiKey","args":[[3,1,2]],"error":"Cannot read properties of undefined (reading 'x-api-key')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[["a",1]],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[null],"error":"Cannot read properties of null (reading 'url')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":["x"],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[[]],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[{"a":"b"}],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[true],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[0],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[{}],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"isAnthropicRequest","args":[[3,1,2]],"error":"Cannot read properties of undefined (reading 'anthropic-version')","error_type":"TypeError","post":true}
+{"fn":"normalizedPathname","args":["x"],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[["a",1]],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[true],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[{"a":"b"}],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[{}],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[[]],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[{"a":{"b":"c"}}],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[0],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[null],"error":"Cannot read properties of null (reading 'url')","error_type":"TypeError","post":true}
+{"fn":"normalizedPathname","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":"/","post":true}
+{"fn":"normalizedPathname","args":[[3,1,2]],"ok":"/","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,["a",1]],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,{}],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,"x"],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[true,{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,true],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,[]],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],null],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[0,{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,{"a":"b"}],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[],{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x",[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,null],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},[]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],["a",1]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[null,0],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{},0],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":{"b":"c"}},"x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[["a",1],{"a":"b"}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x","x"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":["x","X"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[[3,1,2],true],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"isAuthorized","args":[{"a":"b"},[3,1,2]],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-tabbit-local"}}],"ok":"sk-tabbit-local","post":true,"from":{"source":"inputs","line":1,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"bearer sk-tabbit-local"}}],"ok":"sk-tabbit-local","post":true,"from":{"source":"inputs","line":2,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"BEARER   sk-x  "}}],"ok":"sk-x","post":true,"from":{"source":"inputs","line":3,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer\tsk-x"}}],"ok":"sk-x","post":true,"from":{"source":"inputs","line":4,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer"}}],"ok":"","post":true,"from":{"source":"inputs","line":5,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer "}}],"ok":"","post":true,"from":{"source":"inputs","line":6,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer  "}}],"ok":"","post":true,"from":{"source":"inputs","line":7,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Basic sk-x"}}],"ok":"","post":true,"from":{"source":"inputs","line":8,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"  Bearer sk-x"}}],"ok":"","post":true,"from":{"source":"inputs","line":9,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x trailing"}}],"ok":"sk-x trailing","post":true,"from":{"source":"inputs","line":10,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x\n"}}],"ok":"","post":true,"from":{"source":"inputs","line":11,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x\r\n"}}],"ok":"","post":true,"from":{"source":"inputs","line":12,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer a\tb"}}],"ok":"a\tb","post":true,"from":{"source":"inputs","line":13,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}],"ok":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","post":true,"from":{"source":"inputs","line":14,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":""}}],"ok":"","post":true,"from":{"source":"inputs","line":15,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":5}}],"ok":"","post":true,"from":{"source":"inputs","line":16,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":null}}],"ok":"","post":true,"from":{"source":"inputs","line":17,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{}}],"ok":"","post":true,"from":{"source":"inputs","line":18,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":{"$undefined":true}}}],"ok":"","post":true,"from":{"source":"inputs","line":19,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":"  sk-ant  "}}],"ok":"sk-ant","post":true,"from":{"source":"inputs","line":20,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":""}}],"ok":"","post":true,"from":{"source":"inputs","line":21,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":5}}],"ok":"","post":true,"from":{"source":"inputs","line":22,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":null}}],"ok":"","post":true,"from":{"source":"inputs","line":23,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{}}],"ok":"","post":true,"from":{"source":"inputs","line":24,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{}}],"ok":"","post":true,"from":{"source":"inputs","line":25,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[null],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":26,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{}],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":27,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":null}],"error":"Cannot read properties of null (reading 'authorization')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":28,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":["just a string"],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":29,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[42],"error":"Cannot read properties of undefined (reading 'authorization')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":30,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractBearerToken","args":[{"headers":"abc"}],"ok":"","post":true,"from":{"source":"inputs","line":31,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[null],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":32,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":7}}],"ok":"","post":true,"from":{"source":"inputs","line":33,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/messages"}],"ok":"/v1/messages","post":true,"from":{"source":"inputs","line":34,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/v1/messages"}],"ok":"/v1/messages","post":true,"from":{"source":"inputs","line":35,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/v1/models/x"}],"ok":"/v1/models/x","post":true,"from":{"source":"inputs","line":36,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/gpt-4o"}],"ok":"/v1/models/gpt-4o","post":true,"from":{"source":"inputs","line":37,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/"}],"ok":"/v1/models/","post":true,"from":{"source":"inputs","line":38,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/V1/messages"}],"ok":"/V1/messages","post":true,"from":{"source":"inputs","line":39,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"v1/models/x"}],"ok":"/v1/models/x","post":true,"from":{"source":"inputs","line":40,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/a/../v1/messages"}],"ok":"/v1/messages","post":true,"from":{"source":"inputs","line":41,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"//host/v1/messages"}],"ok":"/v1/messages","post":true,"from":{"source":"inputs","line":42,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"http://127.0.0.1:50124/v1/messages?q=1"}],"ok":"/v1/messages","post":true,"from":{"source":"inputs","line":43,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"http://example.com/v1/responses#f"}],"ok":"/v1/responses","post":true,"from":{"source":"inputs","line":44,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1//models//x"}],"ok":"/v1//models//x","post":true,"from":{"source":"inputs","line":45,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/%E4%B8%AD"}],"ok":"/v1/models/%E4%B8%AD","post":true,"from":{"source":"inputs","line":46,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/a b"}],"ok":"/v1/models/a%20b","post":true,"from":{"source":"inputs","line":47,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":""}],"ok":"/","post":true,"from":{"source":"inputs","line":48,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":"/"}],"ok":"/","post":true,"from":{"source":"inputs","line":49,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{}],"ok":"/","post":true,"from":{"source":"inputs","line":50,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":null}],"ok":"/","post":true,"from":{"source":"inputs","line":51,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{"url":5}],"ok":"/5","post":true,"from":{"source":"inputs","line":52,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[{}],"ok":"/","post":true,"from":{"source":"inputs","line":53,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"normalizedPathname","args":[null],"error":"Cannot read properties of null (reading 'url')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":54,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/messages","headers":{}}],"ok":true,"post":true,"from":{"source":"inputs","line":55,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/messages/count_tokens","headers":{}}],"ok":true,"post":true,"from":{"source":"inputs","line":56,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/models/x","headers":{}}],"ok":true,"post":true,"from":{"source":"inputs","line":57,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/models","headers":{}}],"ok":false,"post":true,"from":{"source":"inputs","line":58,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/chat/completions","headers":{}}],"ok":false,"post":true,"from":{"source":"inputs","line":59,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/v1/messages","headers":{}}],"ok":true,"post":true,"from":{"source":"inputs","line":60,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":"2023-06-01"}}],"ok":true,"post":true,"from":{"source":"inputs","line":61,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"x-api-key":"k"}}],"ok":true,"post":true,"from":{"source":"inputs","line":62,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"x-api-key":""}}],"ok":false,"post":true,"from":{"source":"inputs","line":63,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":0}}],"ok":false,"post":true,"from":{"source":"inputs","line":64,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":"0"}}],"ok":true,"post":true,"from":{"source":"inputs","line":65,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAnthropicRequest","args":[null],"error":"Cannot read properties of null (reading 'url')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":66,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer sk-1"}},"sk-1"],"ok":true,"post":true,"from":{"source":"inputs","line":67,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer sk-1"}},"sk-2"],"ok":false,"post":true,"from":{"source":"inputs","line":68,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{"x-api-key":" sk-1 "}},"sk-1"],"ok":true,"post":true,"from":{"source":"inputs","line":69,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer a","x-api-key":"b"}},"b"],"ok":true,"post":true,"from":{"source":"inputs","line":70,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{}},"sk-1"],"ok":false,"post":true,"from":{"source":"inputs","line":71,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[{"headers":{}},null],"ok":false,"post":true,"from":{"source":"inputs","line":72,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}
+{"fn":"isAuthorized","args":[null,"sk-1"],"error":"Cannot read properties of null (reading 'headers')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":73,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\http-utils-inputs.jsonl"}}

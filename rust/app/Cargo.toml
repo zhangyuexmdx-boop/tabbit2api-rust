@@ -1,6 +1,6 @@
 [package]
 name = "tabbit2api-rust"
-version = "0.2.0"
+version = "1.0.0"
 edition = "2024"
 publish = false
 description = "Rust front door for `tabbit2api-rust`: Rust owns the server, the original Node gateway answers what is not ported yet"

@@ -25,3 +25,6 @@ rust/anthropic-rs/cases.jsonl
 rust/openai-chat-rs/cases.jsonl
 rust/anthropic-inputs.jsonl
 rust/openai-chat-rs/openai-chat-inputs.jsonl
+
+# Staged release target used by tools/swap-front-door.ps1
+rust/app/target-staging/

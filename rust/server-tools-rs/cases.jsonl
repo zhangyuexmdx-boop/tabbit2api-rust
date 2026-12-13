@@ -1,0 +1,115 @@
+{"fn":"canonicalizeServerToolType","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[[]],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[0],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[null],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[["a",1]],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":["x"],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[true],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[{}],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"isRecognizedServerToolType","args":["x"],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[true],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[0],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[{}],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[[]],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[null],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isRecognizedServerToolType","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"normalizeServerToolDefinition","args":["x"],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[null],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[true],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[0],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[{}],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[["a",1]],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[[]],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"normalizeServerToolDefinition","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"canonicalizeServerToolType","args":["web_search"],"ok":"web_search","post":true,"from":{"source":"inputs","line":1,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search"],"ok":true,"post":true,"from":{"source":"inputs","line":2,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_1"],"ok":"web_search","post":true,"from":{"source":"inputs","line":3,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_1"],"ok":true,"post":true,"from":{"source":"inputs","line":4,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_0"],"ok":"web_search","post":true,"from":{"source":"inputs","line":5,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_0"],"ok":true,"post":true,"from":{"source":"inputs","line":6,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_123"],"ok":"web_search","post":true,"from":{"source":"inputs","line":7,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_123"],"ok":true,"post":true,"from":{"source":"inputs","line":8,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[" web_search "],"ok":"web_search","post":true,"from":{"source":"inputs","line":9,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[" web_search "],"ok":true,"post":true,"from":{"source":"inputs","line":10,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["\tweb_search_2\n"],"ok":"web_search","post":true,"from":{"source":"inputs","line":11,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["\tweb_search_2\n"],"ok":true,"post":true,"from":{"source":"inputs","line":12,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_"],"ok":null,"post":true,"from":{"source":"inputs","line":13,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_"],"ok":false,"post":true,"from":{"source":"inputs","line":14,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search__1"],"ok":null,"post":true,"from":{"source":"inputs","line":15,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search__1"],"ok":false,"post":true,"from":{"source":"inputs","line":16,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_1x"],"ok":null,"post":true,"from":{"source":"inputs","line":17,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_1x"],"ok":false,"post":true,"from":{"source":"inputs","line":18,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_search_1_2"],"ok":null,"post":true,"from":{"source":"inputs","line":19,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_search_1_2"],"ok":false,"post":true,"from":{"source":"inputs","line":20,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["Web_Search"],"ok":null,"post":true,"from":{"source":"inputs","line":21,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["Web_Search"],"ok":false,"post":true,"from":{"source":"inputs","line":22,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["WEB_SEARCH"],"ok":null,"post":true,"from":{"source":"inputs","line":23,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["WEB_SEARCH"],"ok":false,"post":true,"from":{"source":"inputs","line":24,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_fetch"],"ok":"web_fetch","post":true,"from":{"source":"inputs","line":25,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_fetch"],"ok":true,"post":true,"from":{"source":"inputs","line":26,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_fetch_9"],"ok":"web_fetch","post":true,"from":{"source":"inputs","line":27,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_fetch_9"],"ok":true,"post":true,"from":{"source":"inputs","line":28,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["web_fetch_"],"ok":null,"post":true,"from":{"source":"inputs","line":29,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["web_fetch_"],"ok":false,"post":true,"from":{"source":"inputs","line":30,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["code_execution"],"ok":"code_execution","post":true,"from":{"source":"inputs","line":31,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["code_execution"],"ok":true,"post":true,"from":{"source":"inputs","line":32,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["code_execution_12"],"ok":"code_execution","post":true,"from":{"source":"inputs","line":33,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["code_execution_12"],"ok":true,"post":true,"from":{"source":"inputs","line":34,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["code_execution_1e3"],"ok":null,"post":true,"from":{"source":"inputs","line":35,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["code_execution_1e3"],"ok":false,"post":true,"from":{"source":"inputs","line":36,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["code_execution_-1"],"ok":null,"post":true,"from":{"source":"inputs","line":37,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["code_execution_-1"],"ok":false,"post":true,"from":{"source":"inputs","line":38,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["code_execution_ 1"],"ok":null,"post":true,"from":{"source":"inputs","line":39,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["code_execution_ 1"],"ok":false,"post":true,"from":{"source":"inputs","line":40,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":["websearch"],"ok":null,"post":true,"from":{"source":"inputs","line":41,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":["websearch"],"ok":false,"post":true,"from":{"source":"inputs","line":42,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[""],"ok":null,"post":true,"from":{"source":"inputs","line":43,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[""],"ok":false,"post":true,"from":{"source":"inputs","line":44,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[" "],"ok":null,"post":true,"from":{"source":"inputs","line":45,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[" "],"ok":false,"post":true,"from":{"source":"inputs","line":46,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":47,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[null],"ok":false,"post":true,"from":{"source":"inputs","line":48,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":49,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[null],"ok":false,"post":true,"from":{"source":"inputs","line":50,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[5],"ok":null,"post":true,"from":{"source":"inputs","line":51,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[5],"ok":false,"post":true,"from":{"source":"inputs","line":52,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[true],"ok":null,"post":true,"from":{"source":"inputs","line":53,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[true],"ok":false,"post":true,"from":{"source":"inputs","line":54,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[[]],"ok":null,"post":true,"from":{"source":"inputs","line":55,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[[]],"ok":false,"post":true,"from":{"source":"inputs","line":56,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[{}],"ok":null,"post":true,"from":{"source":"inputs","line":57,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[{}],"ok":false,"post":true,"from":{"source":"inputs","line":58,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[["web_search"]],"ok":null,"post":true,"from":{"source":"inputs","line":59,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[["web_search"]],"ok":false,"post":true,"from":{"source":"inputs","line":60,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"canonicalizeServerToolType","args":[{"type":"web_search"}],"ok":null,"post":true,"from":{"source":"inputs","line":61,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"isRecognizedServerToolType","args":[{"type":"web_search"}],"ok":false,"post":true,"from":{"source":"inputs","line":62,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search"}],"ok":{"kind":"server","canonicalType":"web_search","type":"web_search","name":"web_search","description":""},"post":true,"from":{"source":"inputs","line":63,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":" web_search_2 ","name":"  my search  ","description":"  finds things  "}],"ok":{"kind":"server","canonicalType":"web_search","type":" web_search_2 ","name":"my search","description":"finds things"},"post":true,"from":{"source":"inputs","line":64,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"","description":""}],"ok":{"kind":"server","canonicalType":"web_search","type":"web_search","name":"web_search","description":""},"post":true,"from":{"source":"inputs","line":65,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"   ","description":"   "}],"ok":{"kind":"server","canonicalType":"web_search","type":"web_search","name":"web_search","description":""},"post":true,"from":{"source":"inputs","line":66,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":5,"description":7}],"ok":{"kind":"server","canonicalType":"web_search","type":"web_search","name":"web_search","description":""},"post":true,"from":{"source":"inputs","line":67,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"code_execution_3","name":"run","description":"runs python\nin a sandbox"}],"ok":{"kind":"server","canonicalType":"code_execution","type":"code_execution_3","name":"run","description":"runs python\nin a sandbox"},"post":true,"from":{"source":"inputs","line":68,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_fetch_1"}],"ok":{"kind":"server","canonicalType":"web_fetch","type":"web_fetch_1","name":"web_fetch","description":""},"post":true,"from":{"source":"inputs","line":69,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"unknown","name":"x"}],"ok":null,"post":true,"from":{"source":"inputs","line":70,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{}],"ok":null,"post":true,"from":{"source":"inputs","line":71,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":72,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":73,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"$undefined":true}],"ok":null,"post":true,"from":{"source":"inputs","line":74,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[5],"ok":null,"post":true,"from":{"source":"inputs","line":75,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":["web_search"],"ok":null,"post":true,"from":{"source":"inputs","line":76,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[[]],"ok":null,"post":true,"from":{"source":"inputs","line":77,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":5,"name":"x"}],"ok":null,"post":true,"from":{"source":"inputs","line":78,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"ünïcode 🎉","description":"line1\nline2\ttab"}],"ok":{"kind":"server","canonicalType":"web_search","type":"web_search","name":"ünïcode 🎉","description":"line1\nline2\ttab"},"post":true,"from":{"source":"inputs","line":79,"file":"C:\\Users\\Administrator\\tools\\tabbit2api-rust\\rust\\server-tools-inputs.jsonl"}}

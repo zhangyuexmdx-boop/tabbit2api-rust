@@ -1,3 +1,9 @@
+// >>> rust-anything: anthropic-rs is on. `rust-anything disable ../rust/anthropic-rs` removes this block.
+// @ts-ignore
+const __rustAnything_anthropic_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_ANTHROPIC !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/anthropic-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_anthropic_rs) { normalizeAnthropicRequest = __rustAnything_anthropic_rs.normalizeAnthropicRequest; buildAnthropicResponse = __rustAnything_anthropic_rs.buildAnthropicResponse }
+// <<< rust-anything: anthropic-rs
 import crypto from "node:crypto";
 import { countTokens } from "@anthropic-ai/tokenizer";
 import {

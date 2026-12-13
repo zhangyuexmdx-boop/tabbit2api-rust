@@ -1,3 +1,9 @@
+// >>> rust-anything: openai-chat-rs is on. `rust-anything disable ../rust/openai-chat-rs` removes this block.
+// @ts-ignore
+const __rustAnything_openai_chat_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_OPENAI_CHAT !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/openai-chat-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_openai_chat_rs) { normalizeChatCompletionsRequest = __rustAnything_openai_chat_rs.normalizeChatCompletionsRequest; buildChatCompletionResponse = __rustAnything_openai_chat_rs.buildChatCompletionResponse }
+// <<< rust-anything: openai-chat-rs
 import crypto from "node:crypto";
 import {
   collectChatAttachments,
@@ -304,7 +310,7 @@ function splitTextChunks(text) {
   return chunks;
 }
 
-export function streamChatCompletionResponse(
+function streamChatCompletionResponseJs(
   res,
   normalizedRequest,
   sessionResult,
@@ -383,5 +389,24 @@ export function streamChatCompletionResponse(
   }
 
   safeWrite(res, "data: [DONE]\n\n");
+  safeEnd(res);
+}
+
+// `res` stays in JavaScript: only the plain framing data crosses the napi bridge.
+export function streamChatCompletionResponse(res, normalizedRequest, sessionResult, options = {}) {
+  const native = __rustAnything_openai_chat_rs;
+  if (!native || typeof native.buildChatSseFrames !== "function") {
+    return streamChatCompletionResponseJs(res, normalizedRequest, sessionResult, options);
+  }
+  const { preopened = false } = options;
+  const frames = native.buildChatSseFrames(normalizedRequest, sessionResult, options);
+  if (!preopened) {
+    res.writeHead(200, {
+      "cache-control": "no-cache",
+      connection: "keep-alive",
+      "content-type": "text/event-stream; charset=utf-8",
+    });
+  }
+  for (const frame of frames) safeWrite(res, frame);
   safeEnd(res);
 }

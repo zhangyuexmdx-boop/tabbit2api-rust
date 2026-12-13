@@ -1,10 +1,11 @@
 {
   "unit": "src/openai-responses.js",
-  "files": 2,
-  "fingerprint": "f904b4cdb74c2882",
+  "files": 3,
+  "fingerprint": "3e15cbceb15c7a05",
   "file_sha256": {
     "rust/openai-responses-pin.mjs": "1fbe477cb18d2d23ccda96897a4768e3d6263edfa2d204333cf3e832fdaab4a0",
-    "src/openai-responses.js": "0e1c2e0b118b0c0fb6a4314425e25ab60dfbe62111d4e913aa47142a08be5321"
+    "src/http-utils.js": "2161a8aa56eca769da1c3e8702c1687381b07dd44a7fb38141ee533d8bf243d3",
+    "src/openai-responses.js": "ad80aaedfc63c0c19d14b752dd6615211e1df3a270f13aeb7acfd78b542ee128"
   },
   "closure": 2,
   "loosened": {
@@ -18,16 +19,16 @@
     "pinned": true
   },
   "locale": {
-    "LC_ALL": "C.UTF-8",
+    "LC_ALL": null,
     "LC_CTYPE": null,
     "LC_MESSAGES": null,
-    "LANG": "C.UTF-8"
+    "LANG": null
   },
   "cases": 495,
-  "cases_hash": "4ea1918603aa93f8",
+  "cases_hash": "de581677ddaba176",
   "coverage": {
-    "lines": 298,
-    "reached": 131,
+    "lines": 451,
+    "reached": 146,
     "files": [
       {
         "file": "rust/openai-responses-pin.mjs",
@@ -36,10 +37,16 @@
         "missed": ""
       },
       {
+        "file": "src/http-utils.js",
+        "lines": 147,
+        "reached": 14,
+        "missed": "2-16, 21-30, 33-40, 43-58, 61-64, 66-68, 71-73, 76-84, 87-91, 94-97, 100-117, 120-138, 141-149, 151-160"
+      },
+      {
         "file": "src/openai-responses.js",
-        "lines": 281,
-        "reached": 114,
-        "missed": "112-120, 122-124, 135-138, 140-143, 145-151, 153-157, 159-192, 194-195, 197-200, 202-212, 214-221, 223-226, 228-231, 233-234, 236-238, 240-244, 246-274, 276-279, 281-298, 304-305, 307-308, 314-316"
+        "lines": 287,
+        "reached": 115,
+        "missed": "113-121, 123-130, 141-144, 146-149, 151-157, 159-163, 165-198, 200-201, 203-206, 208-218, 220-227, 229-232, 234-237, 239-240, 242-244, 246-250, 252-280, 282-285, 287-304, 310-311, 313-314, 320-322"
       }
     ]
   },
@@ -50,6 +57,7 @@
   "sources": true,
   "ran": [
     "rust/openai-responses-pin.mjs",
+    "src/http-utils.js",
     "src/openai-responses.js"
   ],
   "runtime": {
@@ -61,17 +69,5 @@
     "tz": "2026b",
     "cldr": "48.0",
     "intl_locale": "zh-CN"
-  },
-  "invocation": {
-    "args": [
-      "record",
-      "rust/openai-responses-rs",
-      "--inputs",
-      "rust/openai-responses-inputs.jsonl",
-      "--messages",
-      "--pin-clock",
-      "--node-arg=--import=file:///C:/Users/Administrator/tools/tabbit2api/rust/openai-responses-pin.mjs"
-    ],
-    "cwd": "../.."
   }
 }

@@ -1,3 +1,9 @@
+// >>> rust-anything: server-tools-rs is on. `rust-anything disable ../rust/server-tools-rs` removes this block.
+// @ts-ignore
+const __rustAnything_server_tools_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_SERVER_TOOLS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/server-tools-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_server_tools_rs) { canonicalizeServerToolType = __rustAnything_server_tools_rs.canonicalizeServerToolType; isRecognizedServerToolType = __rustAnything_server_tools_rs.isRecognizedServerToolType; normalizeServerToolDefinition = __rustAnything_server_tools_rs.normalizeServerToolDefinition }
+// <<< rust-anything: server-tools-rs
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";

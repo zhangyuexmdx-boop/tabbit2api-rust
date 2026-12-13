@@ -1,0 +1,153 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/http-utils.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "http-utils-rs",
+  "exports": [
+    {
+      "name": "extractBearerToken",
+      "file": "src/http-utils.js",
+      "line": 60,
+      "params": [
+        {
+          "name": "req",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "extractAnthropicApiKey",
+      "file": "src/http-utils.js",
+      "line": 70,
+      "params": [
+        {
+          "name": "req",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAnthropicRequest",
+      "file": "src/http-utils.js",
+      "line": 75,
+      "params": [
+        {
+          "name": "req",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizedPathname",
+      "file": "src/http-utils.js",
+      "line": 86,
+      "params": [
+        {
+          "name": "req",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAuthorized",
+      "file": "src/http-utils.js",
+      "line": 93,
+      "params": [
+        {
+          "name": "req",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "apiKey",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "readJson",
+      "file": "src/http-utils.js",
+      "line": 1,
+      "reason": "consumes Node req event stream"
+    },
+    {
+      "name": "safeWrite",
+      "file": "src/http-utils.js",
+      "line": 20,
+      "reason": "calls res.write on a JS response object"
+    },
+    {
+      "name": "safeEnd",
+      "file": "src/http-utils.js",
+      "line": 32,
+      "reason": "calls res.end on a JS response object"
+    },
+    {
+      "name": "writeJson",
+      "file": "src/http-utils.js",
+      "line": 42,
+      "reason": "calls res.writeHead/res.end on a JS response object"
+    },
+    {
+      "name": "writeOpenAiError",
+      "file": "src/http-utils.js",
+      "line": 99,
+      "reason": "wraps writeJson on a JS response object"
+    },
+    {
+      "name": "writeAnthropicError",
+      "file": "src/http-utils.js",
+      "line": 119,
+      "reason": "wraps writeJson on a JS response object"
+    },
+    {
+      "name": "writeAuthenticationError",
+      "file": "src/http-utils.js",
+      "line": 140,
+      "reason": "wraps writeJson on a JS response object"
+    }
+  ],
+  "messages": true,
+  "end_state": "bindings"
+}

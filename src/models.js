@@ -1,3 +1,9 @@
+// >>> rust-anything: models-rs is on. `rust-anything disable ../rust/models-rs` removes this block.
+// @ts-ignore
+const __rustAnything_models_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODELS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/models-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_models_rs) { resolveAnthropicModelAlias = __rustAnything_models_rs.resolveAnthropicModelAlias; normalizeAnthropicRequestedModel = __rustAnything_models_rs.normalizeAnthropicRequestedModel; mapGatewayModelsToOpenAi = __rustAnything_models_rs.mapGatewayModelsToOpenAi; mapGatewayModelsToAnthropic = __rustAnything_models_rs.mapGatewayModelsToAnthropic; getAnthropicModelById = __rustAnything_models_rs.getAnthropicModelById }
+// <<< rust-anything: models-rs
 const ANTHROPIC_MODEL_ALIASES = [
   {
     id: "tabbit/priority",

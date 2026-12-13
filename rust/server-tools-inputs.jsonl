@@ -1,0 +1,79 @@
+{"fn":"canonicalizeServerToolType","args":["web_search"]}
+{"fn":"isRecognizedServerToolType","args":["web_search"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_1"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_1"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_0"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_0"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_123"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_123"]}
+{"fn":"canonicalizeServerToolType","args":[" web_search "]}
+{"fn":"isRecognizedServerToolType","args":[" web_search "]}
+{"fn":"canonicalizeServerToolType","args":["\tweb_search_2\n"]}
+{"fn":"isRecognizedServerToolType","args":["\tweb_search_2\n"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_"]}
+{"fn":"canonicalizeServerToolType","args":["web_search__1"]}
+{"fn":"isRecognizedServerToolType","args":["web_search__1"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_1x"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_1x"]}
+{"fn":"canonicalizeServerToolType","args":["web_search_1_2"]}
+{"fn":"isRecognizedServerToolType","args":["web_search_1_2"]}
+{"fn":"canonicalizeServerToolType","args":["Web_Search"]}
+{"fn":"isRecognizedServerToolType","args":["Web_Search"]}
+{"fn":"canonicalizeServerToolType","args":["WEB_SEARCH"]}
+{"fn":"isRecognizedServerToolType","args":["WEB_SEARCH"]}
+{"fn":"canonicalizeServerToolType","args":["web_fetch"]}
+{"fn":"isRecognizedServerToolType","args":["web_fetch"]}
+{"fn":"canonicalizeServerToolType","args":["web_fetch_9"]}
+{"fn":"isRecognizedServerToolType","args":["web_fetch_9"]}
+{"fn":"canonicalizeServerToolType","args":["web_fetch_"]}
+{"fn":"isRecognizedServerToolType","args":["web_fetch_"]}
+{"fn":"canonicalizeServerToolType","args":["code_execution"]}
+{"fn":"isRecognizedServerToolType","args":["code_execution"]}
+{"fn":"canonicalizeServerToolType","args":["code_execution_12"]}
+{"fn":"isRecognizedServerToolType","args":["code_execution_12"]}
+{"fn":"canonicalizeServerToolType","args":["code_execution_1e3"]}
+{"fn":"isRecognizedServerToolType","args":["code_execution_1e3"]}
+{"fn":"canonicalizeServerToolType","args":["code_execution_-1"]}
+{"fn":"isRecognizedServerToolType","args":["code_execution_-1"]}
+{"fn":"canonicalizeServerToolType","args":["code_execution_ 1"]}
+{"fn":"isRecognizedServerToolType","args":["code_execution_ 1"]}
+{"fn":"canonicalizeServerToolType","args":["websearch"]}
+{"fn":"isRecognizedServerToolType","args":["websearch"]}
+{"fn":"canonicalizeServerToolType","args":[""]}
+{"fn":"isRecognizedServerToolType","args":[""]}
+{"fn":"canonicalizeServerToolType","args":[" "]}
+{"fn":"isRecognizedServerToolType","args":[" "]}
+{"fn":"canonicalizeServerToolType","args":[null]}
+{"fn":"isRecognizedServerToolType","args":[null]}
+{"fn":"canonicalizeServerToolType","args":[null]}
+{"fn":"isRecognizedServerToolType","args":[null]}
+{"fn":"canonicalizeServerToolType","args":[5]}
+{"fn":"isRecognizedServerToolType","args":[5]}
+{"fn":"canonicalizeServerToolType","args":[true]}
+{"fn":"isRecognizedServerToolType","args":[true]}
+{"fn":"canonicalizeServerToolType","args":[[]]}
+{"fn":"isRecognizedServerToolType","args":[[]]}
+{"fn":"canonicalizeServerToolType","args":[{}]}
+{"fn":"isRecognizedServerToolType","args":[{}]}
+{"fn":"canonicalizeServerToolType","args":[["web_search"]]}
+{"fn":"isRecognizedServerToolType","args":[["web_search"]]}
+{"fn":"canonicalizeServerToolType","args":[{"type":"web_search"}]}
+{"fn":"isRecognizedServerToolType","args":[{"type":"web_search"}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search"}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":" web_search_2 ","name":"  my search  ","description":"  finds things  "}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"","description":""}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"   ","description":"   "}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":5,"description":7}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"code_execution_3","name":"run","description":"runs python\nin a sandbox"}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_fetch_1"}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"unknown","name":"x"}]}
+{"fn":"normalizeServerToolDefinition","args":[{}]}
+{"fn":"normalizeServerToolDefinition","args":[null]}
+{"fn":"normalizeServerToolDefinition","args":[null]}
+{"fn":"normalizeServerToolDefinition","args":[{"$undefined":true}]}
+{"fn":"normalizeServerToolDefinition","args":[5]}
+{"fn":"normalizeServerToolDefinition","args":["web_search"]}
+{"fn":"normalizeServerToolDefinition","args":[[]]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":5,"name":"x"}]}
+{"fn":"normalizeServerToolDefinition","args":[{"type":"web_search","name":"ünïcode 🎉","description":"line1\nline2\ttab"}]}

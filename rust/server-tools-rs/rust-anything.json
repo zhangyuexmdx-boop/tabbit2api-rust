@@ -1,0 +1,75 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/server-tools.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "server-tools-rs",
+  "exports": [
+    {
+      "name": "canonicalizeServerToolType",
+      "file": "src/server-tools.js",
+      "line": 22,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isRecognizedServerToolType",
+      "file": "src/server-tools.js",
+      "line": 37,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeServerToolDefinition",
+      "file": "src/server-tools.js",
+      "line": 41,
+      "params": [
+        {
+          "name": "tool",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "executeServerToolUse",
+      "file": "src/server-tools.js",
+      "line": 309,
+      "reason": "runs web search/fetch and spawns code-execution processes"
+    }
+  ],
+  "messages": true,
+  "end_state": "bindings"
+}

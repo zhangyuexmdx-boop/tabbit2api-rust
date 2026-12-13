@@ -1,6 +1,6 @@
 {
   "name": "tabbit2api-rust",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Tabbit to OpenAI Responses-compatible gateway for local agent integrations, with a Rust front door.",
   "repository": {

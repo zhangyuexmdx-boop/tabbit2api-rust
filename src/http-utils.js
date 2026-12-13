@@ -1,3 +1,27 @@
+import { createRequire } from "node:module";
+
+let __nativeHttpUtils = null;
+try {
+  __nativeHttpUtils = createRequire(import.meta.url)("../rust/http-utils-rs/index.cjs");
+} catch {
+  __nativeHttpUtils = null;
+}
+const __nativeHttpUtilsOn = Boolean(__nativeHttpUtils) &&
+  process.env.RUST_ANYTHING_MODE !== "old" &&
+  process.env.RUST_ANYTHING_UNIT_HTTP_UTILS !== "original";
+
+// Live IncomingMessage objects are cyclic; the napi encoder must only see plain data.
+function toPlainRequest(req) {
+  if (req === null || req === undefined) return req;
+  const headers = req.headers;
+  let plainHeaders = headers;
+  if (headers && typeof headers === "object" && !Array.isArray(headers)) {
+    plainHeaders = {};
+    for (const key of Object.keys(headers)) plainHeaders[key] = headers[key];
+  }
+  return { url: req.url, headers: plainHeaders };
+}
+
 export function readJson(req) {
   return new Promise((resolve, reject) => {
     let body = "";
@@ -58,6 +82,7 @@ export function writeJson(res, statusCode, payload, headers = {}) {
 }
 
 export function extractBearerToken(req) {
+  if (__nativeHttpUtilsOn) return __nativeHttpUtils.extractBearerToken(toPlainRequest(req));
   const authorization = req.headers.authorization;
   if (typeof authorization !== "string") {
     return "";
@@ -68,11 +93,13 @@ export function extractBearerToken(req) {
 }
 
 export function extractAnthropicApiKey(req) {
+  if (__nativeHttpUtilsOn) return __nativeHttpUtils.extractAnthropicApiKey(toPlainRequest(req));
   const header = req.headers["x-api-key"];
   return typeof header === "string" ? header.trim() : "";
 }
 
 export function isAnthropicRequest(req) {
+  if (__nativeHttpUtilsOn) return __nativeHttpUtils.isAnthropicRequest(toPlainRequest(req));
   const path = normalizedPathname(req);
   return Boolean(
     req.headers["anthropic-version"] ||
@@ -84,6 +111,7 @@ export function isAnthropicRequest(req) {
 }
 
 export function normalizedPathname(req) {
+  if (__nativeHttpUtilsOn) return __nativeHttpUtils.normalizedPathname(toPlainRequest(req));
   const rawPath = new URL(req.url || "/", "http://127.0.0.1").pathname;
   return rawPath.startsWith("/v1/v1/")
     ? rawPath.replace(/^\/v1\/v1\//, "/v1/")
@@ -91,6 +119,7 @@ export function normalizedPathname(req) {
 }
 
 export function isAuthorized(req, apiKey) {
+  if (__nativeHttpUtilsOn) return __nativeHttpUtils.isAuthorized(toPlainRequest(req), apiKey);
   const bearer = extractBearerToken(req);
   const anthropic = extractAnthropicApiKey(req);
   return bearer === apiKey || anthropic === apiKey;

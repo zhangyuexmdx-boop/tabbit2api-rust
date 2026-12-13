@@ -1,3 +1,9 @@
+// >>> rust-anything: tabbit-bridge-core-rs is on. `rust-anything disable ../rust/tabbit-bridge-core-rs` removes this block.
+// @ts-ignore
+const __rustAnything_tabbit_bridge_core_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_TABBIT_BRIDGE_CORE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/tabbit-bridge-core-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_tabbit_bridge_core_rs) { isGatewayModelAllowed = __rustAnything_tabbit_bridge_core_rs.isGatewayModelAllowed; filterAllowedGatewayModels = __rustAnything_tabbit_bridge_core_rs.filterAllowedGatewayModels; normalizeRequestedModelId = __rustAnything_tabbit_bridge_core_rs.normalizeRequestedModelId; toGatewayModelId = __rustAnything_tabbit_bridge_core_rs.toGatewayModelId; buildGatewayCatalogBundle = __rustAnything_tabbit_bridge_core_rs.buildGatewayCatalogBundle; priorityRouteAttempts = __rustAnything_tabbit_bridge_core_rs.priorityRouteAttempts; classifyAttemptFailure = __rustAnything_tabbit_bridge_core_rs.classifyAttemptFailure }
+// <<< rust-anything: tabbit-bridge-core-rs
 const TABBIT_ID_PREFIX = "tabbit/";
 
 export const PRIORITY_MODEL_ALIAS = `${TABBIT_ID_PREFIX}priority`;

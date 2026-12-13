@@ -1,3 +1,9 @@
+// >>> rust-anything: openai-responses-rs is on. `rust-anything disable ../rust/openai-responses-rs` removes this block.
+// @ts-ignore
+const __rustAnything_openai_responses_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_OPENAI_RESPONSES !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/openai-responses-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_openai_responses_rs) { extractPrompt = __rustAnything_openai_responses_rs.extractPrompt; buildTextResponse = __rustAnything_openai_responses_rs.buildTextResponse }
+// <<< rust-anything: openai-responses-rs
 import crypto from "node:crypto";
 import { safeWrite, safeEnd } from "./http-utils.js";
 

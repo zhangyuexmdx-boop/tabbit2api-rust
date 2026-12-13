@@ -1,0 +1,73 @@
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-tabbit-local"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"bearer sk-tabbit-local"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"BEARER   sk-x  "}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer\tsk-x"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer "}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer  "}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Basic sk-x"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"  Bearer sk-x"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x trailing"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x\n"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer sk-x\r\n"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer a\tb"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":"Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":""}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":5}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":null}}]}
+{"fn":"extractBearerToken","args":[{"headers":{}}]}
+{"fn":"extractBearerToken","args":[{"headers":{"authorization":{"$undefined":true}}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":"  sk-ant  "}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":""}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":5}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":null}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{}}]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{}}]}
+{"fn":"extractBearerToken","args":[null]}
+{"fn":"extractBearerToken","args":[{}]}
+{"fn":"extractBearerToken","args":[{"headers":null}]}
+{"fn":"extractBearerToken","args":["just a string"]}
+{"fn":"extractBearerToken","args":[42]}
+{"fn":"extractBearerToken","args":[{"headers":"abc"}]}
+{"fn":"extractAnthropicApiKey","args":[null]}
+{"fn":"extractAnthropicApiKey","args":[{"headers":{"x-api-key":7}}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/messages"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/v1/messages"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/v1/models/x"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/gpt-4o"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/"}]}
+{"fn":"normalizedPathname","args":[{"url":"/V1/messages"}]}
+{"fn":"normalizedPathname","args":[{"url":"v1/models/x"}]}
+{"fn":"normalizedPathname","args":[{"url":"/a/../v1/messages"}]}
+{"fn":"normalizedPathname","args":[{"url":"//host/v1/messages"}]}
+{"fn":"normalizedPathname","args":[{"url":"http://127.0.0.1:50124/v1/messages?q=1"}]}
+{"fn":"normalizedPathname","args":[{"url":"http://example.com/v1/responses#f"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1//models//x"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/%E4%B8%AD"}]}
+{"fn":"normalizedPathname","args":[{"url":"/v1/models/a b"}]}
+{"fn":"normalizedPathname","args":[{"url":""}]}
+{"fn":"normalizedPathname","args":[{"url":"/"}]}
+{"fn":"normalizedPathname","args":[{}]}
+{"fn":"normalizedPathname","args":[{"url":null}]}
+{"fn":"normalizedPathname","args":[{"url":5}]}
+{"fn":"normalizedPathname","args":[{}]}
+{"fn":"normalizedPathname","args":[null]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/messages","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/messages/count_tokens","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/models/x","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/models","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/chat/completions","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/v1/v1/messages","headers":{}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":"2023-06-01"}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"x-api-key":"k"}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"x-api-key":""}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":0}}]}
+{"fn":"isAnthropicRequest","args":[{"url":"/x","headers":{"anthropic-version":"0"}}]}
+{"fn":"isAnthropicRequest","args":[null]}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer sk-1"}},"sk-1"]}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer sk-1"}},"sk-2"]}
+{"fn":"isAuthorized","args":[{"headers":{"x-api-key":" sk-1 "}},"sk-1"]}
+{"fn":"isAuthorized","args":[{"headers":{"authorization":"Bearer a","x-api-key":"b"}},"b"]}
+{"fn":"isAuthorized","args":[{"headers":{}},"sk-1"]}
+{"fn":"isAuthorized","args":[{"headers":{}},null]}
+{"fn":"isAuthorized","args":[null,"sk-1"]}

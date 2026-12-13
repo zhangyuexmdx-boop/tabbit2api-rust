@@ -1,3 +1,9 @@
+// >>> rust-anything: attachments-rs is on. `rust-anything disable ../rust/attachments-rs` removes this block.
+// @ts-ignore
+const __rustAnything_attachments_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_ATTACHMENTS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../rust/attachments-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_attachments_rs) { normalizeAttachmentCandidate = __rustAnything_attachments_rs.normalizeAttachmentCandidate; normalizeOpenAiAttachmentPart = __rustAnything_attachments_rs.normalizeOpenAiAttachmentPart; isOpenAiAttachmentPart = __rustAnything_attachments_rs.isOpenAiAttachmentPart; normalizeChatAttachmentPart = __rustAnything_attachments_rs.normalizeChatAttachmentPart; normalizeAnthropicAttachmentBlock = __rustAnything_attachments_rs.normalizeAnthropicAttachmentBlock; collectOpenAiAttachments = __rustAnything_attachments_rs.collectOpenAiAttachments; collectChatAttachments = __rustAnything_attachments_rs.collectChatAttachments; collectAnthropicAttachments = __rustAnything_attachments_rs.collectAnthropicAttachments; isAnthropicAttachmentBlock = __rustAnything_attachments_rs.isAnthropicAttachmentBlock; validateAttachmentSet = __rustAnything_attachments_rs.validateAttachmentSet; summarizeAttachmentsForPrompt = __rustAnything_attachments_rs.summarizeAttachmentsForPrompt }
+// <<< rust-anything: attachments-rs
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "gif"]);
 const ALLOWED_EXTENSIONS = new Set([
   ...IMAGE_EXTENSIONS,

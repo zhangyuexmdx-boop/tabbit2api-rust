@@ -1,0 +1,64 @@
+import fs from "node:fs";
+
+// Curated inputs for the pure helpers of src/session-core.js.
+const U = { $undefined: true };
+const cases = [];
+const text = (blocks) => cases.push({ fn: "contentBlocksToText", args: [blocks] });
+const effort = (thinking) => cases.push({ fn: "resolveThinkingEffort", args: [thinking] });
+
+text([{ type: "text", text: "hello" }]);
+text([{ type: "text", text: "a" }, { type: "text", text: "b" }]);
+text([{ type: "text", text: "a" }, { type: "tool_use", id: "t", name: "f", input: {} }, { type: "text", text: "c" }]);
+text([{ type: "text", text: "  padded  " }]);
+text([{ type: "text", text: "   " }]);
+text([{ type: "text", text: 5 }]);
+text([{ type: "text" }]);
+text([{ type: "weird", text: "x" }]);
+text([]);
+text([{ type: "text", text: "line1\nline2\ttab" }]);
+text([{ type: "text", text: "emoji 🎉 中文" }]);
+text([null]);
+text([{ type: "text", text: "a" }, null]);
+text([U]);
+text(null);
+text(U);
+text("not an array");
+text(42);
+text({ type: "text" });
+
+effort("High");
+effort("  max  ");
+effort("");
+effort("   ");
+effort(U);
+effort(null);
+effort(0);
+effort(false);
+effort(true);
+effort(42);
+effort({});
+effort([]);
+effort({ type: "disabled" });
+effort({ type: "enabled" });
+effort({ type: "enabled", effort: " LOW " });
+effort({ type: "enabled", reasoning_effort: "medium" });
+effort({ type: "enabled", level: "high" });
+effort({ type: "enabled", disabled: true });
+effort({ disabled: true, effort: "high" });
+effort({ type: "enabled", budget_tokens: 1024 });
+effort({ type: "enabled", budget_tokens: 1025 });
+effort({ type: "enabled", budget_tokens: 4096 });
+effort({ type: "enabled", budget_tokens: 4097 });
+effort({ type: "enabled", budget_tokens: 16384 });
+effort({ type: "enabled", budget_tokens: 16385 });
+effort({ type: "enabled", budget_tokens: "2048" });
+effort({ type: "enabled", budget_tokens: 0 });
+effort({ type: "enabled", budget_tokens: -5 });
+effort({ type: "enabled", budget_tokens: null, budgetTokens: 500 });
+effort({ type: "enabled", effort: "   ", budget_tokens: 300 });
+effort({ type: "enabled", effort: 5, budget_tokens: 300 });
+effort({ type: "thinking", budget_tokens: 300 });
+effort({ type: "enabled", budgetTokens: "1e3" });
+
+fs.writeFileSync(new URL("./session-core-small-inputs.jsonl", import.meta.url), `${cases.map((c) => JSON.stringify(c)).join("\n")}\n`);
+console.log(`wrote ${cases.length} cases`);

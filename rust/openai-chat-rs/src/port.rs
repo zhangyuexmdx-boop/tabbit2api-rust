@@ -2255,8 +2255,29 @@ fn content_blocks(session_result: &Value) -> Result<Vec<Value>, String> {
     filter_blocks(&blocks)
 }
 
+/// JS reads `block.type` on every element before filtering: null/undefined throw.
+fn check_block_type_readable(block: &Value) -> Result<(), String> {
+    match block {
+        Value::Null => {
+            Err("TypeError: Cannot read properties of null (reading 'type')".to_string())
+        }
+        Value::Object(_) if js::is_undefined(block) => {
+            Err("TypeError: Cannot read properties of undefined (reading 'type')".to_string())
+        }
+        _ => Ok(()),
+    }
+}
+
+fn check_blocks_readable(blocks: &[Value]) -> Result<(), String> {
+    for block in blocks {
+        check_block_type_readable(block)?;
+    }
+    Ok(())
+}
+
 /// `messageFromBlocks(blocks)`.
-fn message_from_blocks(blocks: &[Value]) -> (Value, String) {
+fn message_from_blocks(blocks: &[Value]) -> Result<(Value, String), String> {
+    check_blocks_readable(blocks)?;
     let mut texts: Vec<Vec<u16>> = Vec::new();
     for block in blocks {
         let block_type = js_get(block, "type");
@@ -2298,7 +2319,7 @@ fn message_from_blocks(blocks: &[Value]) -> (Value, String) {
         message.insert("tool_calls".into(), Value::Array(tool_calls));
     }
     let finish_reason = if has_tool_calls { "tool_calls" } else { "stop" }.to_string();
-    (Value::Object(message), finish_reason)
+    Ok((Value::Object(message), finish_reason))
 }
 
 pub fn build_chat_completion_response(
@@ -2306,7 +2327,7 @@ pub fn build_chat_completion_response(
     session_result: serde_json::Value,
 ) -> Result<Value, String> {
     let blocks = content_blocks(&session_result)?;
-    let (message, finish_reason) = message_from_blocks(&blocks);
+    let (message, finish_reason) = message_from_blocks(&blocks)?;
 
     let id = Value::String(random_id("chatcmpl"));
     let created = js::number((pinned::now_ms() / 1000.0).floor());
@@ -2450,6 +2471,10 @@ fn sse_events(
             Value::Array(vec![choice(Vec::new(), Some("tool_calls"))]),
         );
         write(chunk)?;
+        // The original always writes `data: [DONE]` and ends after a tool-call stream.
+        call_res(res, "write")?;
+        events.push("data: [DONE]\n\n".to_string());
+        call_res(res, "end")?;
         return Ok(events);
     }
 
@@ -2482,7 +2507,7 @@ fn sse_events(
 
 /// Port of `streamChatCompletionResponse` (`src/openai-chat.js:300`).
 pub fn stream_chat_completion_response(
-    res: &Value,
+    res: Value,
     normalized_request: serde_json::Value,
     session_result: serde_json::Value,
     options: serde_json::Value,
@@ -2517,6 +2542,7 @@ pub fn stream_chat_completion_response(
     };
 
     let blocks = content_blocks(&session_result)?;
+    check_blocks_readable(&blocks)?;
     let mut texts: Vec<Vec<u16>> = Vec::new();
     for block in &blocks {
         let block_type = js_get(block, "type");
@@ -2545,11 +2571,11 @@ pub fn stream_chat_completion_response(
 
     // `if (!preopened) res.writeHead(200, { cache-control, connection, content-type })`.
     if !js_truthy(&preopened) {
-        call_res(res, "writeHead")?;
+        call_res(&res, "writeHead")?;
     }
 
     sse_events(
-        res,
+        &res,
         &id,
         &created,
         &model,
@@ -2558,4 +2584,170 @@ pub fn stream_chat_completion_response(
         js_truthy(&include_role),
     )?;
     Ok(Value::Null)
+}
+
+// ----------------------------------------------------------------------------------------------
+// Plain-data SSE framing (no `res` crosses the bridge)
+// ----------------------------------------------------------------------------------------------
+
+/// Same `data: ...` frames `streamChatCompletionResponse` writes, built from data only.
+fn build_chat_frames(
+    id: &Value,
+    created: &Value,
+    model: &Value,
+    text: &[u16],
+    tool_calls: &[Value],
+    include_role: bool,
+) -> Vec<String> {
+    let mut events = Vec::new();
+
+    let base_chunk = || {
+        let mut chunk = Map::new();
+        chunk.insert("id".into(), id.clone());
+        chunk.insert("object".into(), Value::from("chat.completion.chunk"));
+        chunk.insert("created".into(), created.clone());
+        chunk.insert("model".into(), model.clone());
+        chunk.insert("system_fingerprint".into(), Value::Null);
+        chunk
+    };
+
+    let choice = |delta: Vec<(String, Value)>, finish_reason: Option<&str>| {
+        let mut delta_map = Map::new();
+        for (key, value) in delta {
+            delta_map.insert(key, value);
+        }
+        let mut out = Map::new();
+        out.insert("index".into(), js::number(0.0));
+        out.insert("delta".into(), Value::Object(delta_map));
+        out.insert("logprobs".into(), Value::Null);
+        out.insert(
+            "finish_reason".into(),
+            match finish_reason {
+                Some(reason) => Value::String(reason.to_string()),
+                None => Value::Null,
+            },
+        );
+        Value::Object(out)
+    };
+
+    let mut push = |chunk: Map<String, Value>| {
+        events.push(sse_event(&Value::Object(chunk)));
+    };
+
+    if include_role {
+        let mut chunk = base_chunk();
+        chunk.insert(
+            "choices".into(),
+            Value::Array(vec![choice(
+                vec![("role".into(), Value::from("assistant"))],
+                None,
+            )]),
+        );
+        push(chunk);
+    }
+
+    if !tool_calls.is_empty() {
+        let mut chunk = base_chunk();
+        chunk.insert(
+            "choices".into(),
+            Value::Array(vec![choice(
+                vec![("tool_calls".into(), Value::Array(tool_calls.to_vec()))],
+                None,
+            )]),
+        );
+        push(chunk);
+
+        let mut chunk = base_chunk();
+        chunk.insert(
+            "choices".into(),
+            Value::Array(vec![choice(Vec::new(), Some("tool_calls"))]),
+        );
+        push(chunk);
+        events.push("data: [DONE]\n\n".to_string());
+        return events;
+    }
+
+    for chunk_units in split_text_chunks(text) {
+        let mut chunk = base_chunk();
+        chunk.insert(
+            "choices".into(),
+            Value::Array(vec![choice(
+                vec![("content".into(), js::utf16_string(&chunk_units))],
+                None,
+            )]),
+        );
+        push(chunk);
+    }
+
+    let mut chunk = base_chunk();
+    chunk.insert(
+        "choices".into(),
+        Value::Array(vec![choice(Vec::new(), Some("stop"))]),
+    );
+    push(chunk);
+    events.push("data: [DONE]\n\n".to_string());
+    events
+}
+
+/// Frames for the JS writer: `res.writeHead`/`write`/`end` stay in JavaScript, so no live
+/// response object is ever encoded through napi (which would recurse on its cycles).
+pub fn build_chat_sse_frames(
+    normalized_request: serde_json::Value,
+    session_result: serde_json::Value,
+    options: serde_json::Value,
+) -> Result<Value, String> {
+    let options = if js::is_undefined(&options) {
+        Value::Object(Map::new())
+    } else {
+        options
+    };
+    let include_role = property(&options, "includeRole")?;
+    let include_role = if js::is_undefined(&include_role) {
+        true
+    } else {
+        js_truthy(&include_role)
+    };
+
+    let id = Value::String(random_id("chatcmpl"));
+    let created = js::number((pinned::now_ms() / 1000.0).floor());
+    let selected_model = property(&session_result, "selectedModel")?;
+    let public_model = property(&normalized_request, "publicModel")?;
+    let model = if js_truthy(&selected_model) {
+        selected_model
+    } else {
+        public_model
+    };
+
+    let blocks = content_blocks(&session_result)?;
+    check_blocks_readable(&blocks)?;
+    let mut texts: Vec<Vec<u16>> = Vec::new();
+    for block in &blocks {
+        let block_type = js_get(block, "type");
+        let text = js_get(block, "text");
+        if value_str_eq(&block_type, "text") && js_typeof(&text) == "string" {
+            texts.push(js::string_units(&text).unwrap_or_default());
+        }
+    }
+    let mut joined: Vec<u16> = Vec::new();
+    for (i, text) in texts.iter().enumerate() {
+        if i > 0 {
+            push_str(&mut joined, "\n\n");
+        }
+        push_units(&mut joined, text);
+    }
+    let text = trim_units(&joined);
+
+    let mut tool_calls = Vec::new();
+    for (index, block) in blocks
+        .iter()
+        .filter(|block| value_str_eq(&js_get(block, "type"), "tool_use"))
+        .enumerate()
+    {
+        tool_calls.push(block_to_tool_call(block, index));
+    }
+
+    let frames = build_chat_frames(&id, &created, &model, &text, &tool_calls, include_role);
+    Ok(Value::Array(
+        frames.into_iter().map(Value::String).collect(),
+    ))
 }

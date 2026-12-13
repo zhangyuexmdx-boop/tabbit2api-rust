@@ -66,6 +66,8 @@ module.exports = { ...native }
 const specs = {
   normalizeChatCompletionsRequest: [[1], 'json', false],
   buildChatCompletionResponse: [[1, 1], 'json', false],
+  streamChatCompletionResponse: [[1, 1, 1, 1], 'json', false],
+  buildChatSseFrames: [[1, 1, 1], 'json', false],
 }
 const classes = {
 
@@ -93,7 +95,7 @@ for (const [name, [ctor, methods]] of Object.entries(classes)) {
   module.exports[name] = Wrapped
 }
 const effects = {
-  streamChatCompletionResponse: [[1, 1, 1, 1], [0], false],
+
 }
 const kindOf = v => Array.isArray(v) ? 'array' : v instanceof Map ? 'map' : v instanceof Set ? 'set'
   : v instanceof Date ? 'date' : ArrayBuffer.isView(v) ? 'typed'
@@ -334,8 +336,42 @@ module.exports.buildChatCompletionResponse = { ["buildChatCompletionResponse"]: 
   }
 } }["buildChatCompletionResponse"]
 }
+
+// `streamChatCompletionResponse`: binary wire; the JSON version handles inputs of other shapes.
+{
+const json = module.exports.streamChatCompletionResponse
+const call = native.streamChatCompletionResponseWire
+const encode = (a0, a1, a2, a3) => {
+at = 0
+if (!wDyn(a0)) return false
+if (!wDyn(a1)) return false
+if (!wDyn(a2)) return false
+if (!wDyn(a3)) return false
+return true
+}
+const decode = () => {
+let t
+t = rDyn()
+return t
+}
+module.exports.streamChatCompletionResponse = { ["streamChatCompletionResponse"]: function (a0, a1, a2, a3) {
+  try {
+    if (arguments.length <= 4 && !busy) {
+      busy = true
+      try {
+        if (encode(a0, a1, a2, a3) && wireCall(call)) return decode()
+      } finally {
+        busy = false
+      }
+    }
+    return json(...arguments)
+  } catch (e) {
+    throw jsError(e)
+  }
+} }["streamChatCompletionResponse"]
+}
 const guards = {
-  streamChatCompletionResponse: [false, []],
+  buildChatSseFrames: [false, []],
 }
 const guardedClasses = {
 

@@ -72,24 +72,29 @@ pub fn stream_chat_completion_response(
         let normalized_request = crate::js::from_json(&normalized_request)?;
         let session_result = crate::js::from_json(&session_result)?;
         let options = crate::js::from_json(&options)?;
-        let (ret, error): (serde_json::Value, Option<String>) =
-            match port::stream_chat_completion_response(
-                &res,
-                normalized_request,
-                session_result,
-                options,
-            ) {
-                Ok(_) => (crate::js::undefined(), None),
-                Err(e) => (crate::js::undefined(), Some(e)),
-            };
-        let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&res).map_err(|e| e.to_string())?,
-        );
-        crate::js::to_json(
-            &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
-        )
+        let out = port::stream_chat_completion_response(
+            res,
+            normalized_request,
+            session_result,
+            options,
+        )?;
+        crate::js::to_json(&out)
+    })
+}
+
+/// `buildChatSseFrames`.
+#[napi(js_name = "buildChatSseFrames")]
+pub fn build_chat_sse_frames(
+    normalized_request: String,
+    session_result: String,
+    options: String,
+) -> napi::Result<String> {
+    crate::run(move || {
+        let normalized_request = crate::js::from_json(&normalized_request)?;
+        let session_result = crate::js::from_json(&session_result)?;
+        let options = crate::js::from_json(&options)?;
+        let out = port::build_chat_sse_frames(normalized_request, session_result, options)?;
+        crate::js::to_json(&out)
     })
 }
 
@@ -226,6 +231,33 @@ pub fn build_chat_completion_response_wire() -> napi::Result<f64> {
             wire::read_value(r, &S_BUILD_CHAT_COMPLETION_RESPONSE_1)?;
         let out = &port::build_chat_completion_response(normalized_request, session_result)?;
         wire::write_value(w, out, &S_BUILD_CHAT_COMPLETION_RESPONSE_OUT)?;
+        Ok(())
+    })
+}
+
+static S_STREAM_CHAT_COMPLETION_RESPONSE_0: wire::Schema = wire::Schema::Dyn;
+static S_STREAM_CHAT_COMPLETION_RESPONSE_1: wire::Schema = wire::Schema::Dyn;
+static S_STREAM_CHAT_COMPLETION_RESPONSE_2: wire::Schema = wire::Schema::Dyn;
+static S_STREAM_CHAT_COMPLETION_RESPONSE_3: wire::Schema = wire::Schema::Dyn;
+static S_STREAM_CHAT_COMPLETION_RESPONSE_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `streamChatCompletionResponse` over the binary wire.
+#[napi(js_name = "streamChatCompletionResponseWire")]
+pub fn stream_chat_completion_response_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let res: serde_json::Value = wire::read_value(r, &S_STREAM_CHAT_COMPLETION_RESPONSE_0)?;
+        let normalized_request: serde_json::Value =
+            wire::read_value(r, &S_STREAM_CHAT_COMPLETION_RESPONSE_1)?;
+        let session_result: serde_json::Value =
+            wire::read_value(r, &S_STREAM_CHAT_COMPLETION_RESPONSE_2)?;
+        let options: serde_json::Value = wire::read_value(r, &S_STREAM_CHAT_COMPLETION_RESPONSE_3)?;
+        let out = &port::stream_chat_completion_response(
+            res,
+            normalized_request,
+            session_result,
+            options,
+        )?;
+        wire::write_value(w, out, &S_STREAM_CHAT_COMPLETION_RESPONSE_OUT)?;
         Ok(())
     })
 }

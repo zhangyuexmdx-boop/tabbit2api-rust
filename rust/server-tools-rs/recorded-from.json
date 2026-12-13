@@ -1,0 +1,56 @@
+{
+  "unit": "src/server-tools.js",
+  "files": 1,
+  "fingerprint": "51773ad6384723ed",
+  "file_sha256": {
+    "src/server-tools.js": "ca970c35f84e1b755215fbffc556a180161b624ec33727e6e96fe68b9dad35f9"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 115,
+  "cases_hash": "a44b0ad78914c16e",
+  "coverage": {
+    "lines": 313,
+    "reached": 50,
+    "files": [
+      {
+        "file": "src/server-tools.js",
+        "lines": 313,
+        "reached": 50,
+        "missed": "60-63, 65-66, 68-70, 72-85, 87-99, 101-114, 116-124, 126-132, 134-136, 138-141, 143-151, 153-155, 157-169, 171-172, 174-178, 180-185, 187-189, 191-198, 200-206, 208-216, 218, 220-246, 248-250, 252-276, 278-299, 301-307, 310-314, 316-326, 328-338, 340-352"
+      }
+    ]
+  },
+  "generated": 115,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/server-tools.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026b",
+    "cldr": "48.0",
+    "intl_locale": "zh-CN"
+  }
+}

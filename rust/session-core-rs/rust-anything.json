@@ -1,0 +1,105 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/session-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "session-core-rs",
+  "exports": [
+    {
+      "name": "contentBlocksToText",
+      "file": "src/session-core.js",
+      "line": 791,
+      "params": [
+        {
+          "name": "blocks",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "resolveThinkingEffort",
+      "file": "src/session-core.js",
+      "line": 1155,
+      "params": [
+        {
+          "name": "thinking",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseStructuredEnvelope",
+      "file": "src/session-core.js",
+      "line": 2201,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "getSessionStats",
+      "file": "src/session-core.js",
+      "line": 230,
+      "reason": "reads module-level room state"
+    },
+    {
+      "name": "normalizeAnthropicRequest",
+      "file": "src/session-core.js",
+      "line": 1034,
+      "reason": "takes JS callback helpers (normalizeModel/normalizeServerTool) that cannot cross napi as JSON"
+    },
+    {
+      "name": "normalizeOpenAiRequest",
+      "file": "src/session-core.js",
+      "line": 1106,
+      "reason": "depends on the attachment pipeline that lives in the separate attachments unit"
+    },
+    {
+      "name": "prepareStructuredPrompt",
+      "file": "src/session-core.js",
+      "line": 1833,
+      "reason": "reads the environment (process.env)"
+    },
+    {
+      "name": "buildStructuredPrompt",
+      "file": "src/session-core.js",
+      "line": 2025,
+      "reason": "delegates to prepareStructuredPrompt, which reads process.env"
+    },
+    {
+      "name": "runGatewaySession",
+      "file": "src/session-core.js",
+      "line": 2615,
+      "reason": "drives the browser session, network and streaming"
+    }
+  ],
+  "no_messages": true,
+  "end_state": "bindings"
+}

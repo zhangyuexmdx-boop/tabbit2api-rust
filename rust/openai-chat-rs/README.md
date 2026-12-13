@@ -17,3 +17,11 @@ rust-anything diff .     # run the recorded cases against Rust
 rust-anything shadow .   # run both in the app, log mismatches
 rust-anything gate .     # fmt, clippy, tests, unsafe, API, diff
 ```
+
+## Plain-data SSE framing
+
+`buildChatSseFrames(normalizedRequest, sessionResult, options)` returns the exact
+`data: ...` frames `streamChatCompletionResponse` writes. The JS wrapper writes them to
+`res` and keeps `writeHead/write/end` in JavaScript, so no live `ServerResponse` is
+encoded through napi. Tool-call streams also emit the trailing `data: [DONE]`.
+`tools/rust-boundary-probe.mjs` compares the frames byte for byte against the original.

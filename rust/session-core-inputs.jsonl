@@ -1,0 +1,81 @@
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"hello"}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"a"},{"type":"text","text":"b"}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"a"},{"type":"tool_use","id":"t","name":"f","input":{}},{"type":"text","text":"c"}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"  padded  "}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"   "}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":5}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text"}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"weird","text":"x"}]]}
+{"fn":"contentBlocksToText","args":[[]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"line1\nline2\ttab"}]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"emoji 🎉 中文"}]]}
+{"fn":"contentBlocksToText","args":[[null]]}
+{"fn":"contentBlocksToText","args":[[{"type":"text","text":"a"},null]]}
+{"fn":"contentBlocksToText","args":[[{"$undefined":true}]]}
+{"fn":"contentBlocksToText","args":[null]}
+{"fn":"contentBlocksToText","args":[{"$undefined":true}]}
+{"fn":"contentBlocksToText","args":["not an array"]}
+{"fn":"contentBlocksToText","args":[42]}
+{"fn":"contentBlocksToText","args":[{"type":"text"}]}
+{"fn":"resolveThinkingEffort","args":["High"]}
+{"fn":"resolveThinkingEffort","args":["  max  "]}
+{"fn":"resolveThinkingEffort","args":[""]}
+{"fn":"resolveThinkingEffort","args":["   "]}
+{"fn":"resolveThinkingEffort","args":[{"$undefined":true}]}
+{"fn":"resolveThinkingEffort","args":[null]}
+{"fn":"resolveThinkingEffort","args":[0]}
+{"fn":"resolveThinkingEffort","args":[false]}
+{"fn":"resolveThinkingEffort","args":[true]}
+{"fn":"resolveThinkingEffort","args":[42]}
+{"fn":"resolveThinkingEffort","args":[{}]}
+{"fn":"resolveThinkingEffort","args":[[]]}
+{"fn":"resolveThinkingEffort","args":[{"type":"disabled"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","effort":" LOW "}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","reasoning_effort":"medium"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","level":"high"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","disabled":true}]}
+{"fn":"resolveThinkingEffort","args":[{"disabled":true,"effort":"high"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":1024}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":1025}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":4096}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":4097}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":16384}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":16385}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":"2048"}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":0}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":-5}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budget_tokens":null,"budgetTokens":500}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","effort":"   ","budget_tokens":300}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","effort":5,"budget_tokens":300}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"thinking","budget_tokens":300}]}
+{"fn":"resolveThinkingEffort","args":[{"type":"enabled","budgetTokens":"1e3"}]}
+{"fn":"parseStructuredEnvelope","args":["{\"stop_reason\":\"end_turn\",\"content\":[{\"type\":\"text\",\"text\":\"hello\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["```json\n{\"stop_reason\":\"end_turn\",\"content\":[{\"type\":\"text\",\"text\":\"fenced\"}]}\n```"]}
+{"fn":"parseStructuredEnvelope","args":["prefix {\"stop_reason\":\"tool_use\",\"content\":[{\"type\":\"text\",\"text\":\"a\"}]} suffix"]}
+{"fn":"parseStructuredEnvelope","args":["{\"stop_reason\":\"tool_use\",\"content\":[{\"type\":\"tool_use\",\"name\":\"write_file\",\"input\":{\"path\":\"a.txt\"}}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"server_tool_use\",\"name\":\"web_search\",\"input\":{\"query\":\"x\"}}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"tool_use\",\"name\":\"f\"},{\"type\":\"server_tool_use\",\"name\":\"web_search\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":null}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"weird\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\",\"text\":\"outer\",\"nested\":1}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"inner\\\"}]}\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["[{\"content\":[{\"type\":\"text\",\"text\":\"one\"}]},{\"content\":[{\"type\":\"text\",\"text\":\"two\"}]}]"]}
+{"fn":"parseStructuredEnvelope","args":["[{\"content\":[{\"type\":\"text\",\"text\":\"one\"}]},{\"content\":[{\"type\":\"tool_use\",\"name\":\"f\"}]}]"]}
+{"fn":"parseStructuredEnvelope","args":["[1,2,3]"]}
+{"fn":"parseStructuredEnvelope","args":["{\"stop_reason\":\"tool_use\",\"content\":[{\"type\":\"text\",\"text\":\"no tools\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\",\"text\":\"dollar $ sign\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["not json at all"]}
+{"fn":"parseStructuredEnvelope","args":["\"just a string\""]}
+{"fn":"parseStructuredEnvelope","args":[null]}
+{"fn":"parseStructuredEnvelope","args":[{"$undefined":true}]}
+{"fn":"parseStructuredEnvelope","args":[42]}
+{"fn":"parseStructuredEnvelope","args":[[{"content":[{"type":"text","text":"array root"}]}]]}
+{"fn":"parseStructuredEnvelope","args":["[{\"content\":[]}]"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"tool_use\",\"name\":\"  \"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"tool_use\",\"name\":\"f\",\"input\":\"nope\"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"server_tool_use\",\"name\":\"web_search\",\"input\":null}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\",\"text\":\"  spaced  \"}]}"]}
+{"fn":"parseStructuredEnvelope","args":["{\"content\":[{\"type\":\"text\",\"text\":\"mojibake Ã¤Â¸Â­\"}]}"]}

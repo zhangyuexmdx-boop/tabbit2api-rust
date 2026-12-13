@@ -13,8 +13,10 @@ Tabbit2API Rust 是一个本地网关，它会把你电脑上已安装的 Tabbit
 | 层 | 负责 | 说明 |
 | --- | --- | --- |
 | Rust 前门 `rust/app` | 监听 50124、鉴权、附件校验、`/v1/models`、非流式成型 | 启动时在回环随机端口拉起 Node 原版；只监听回环地址 |
-| Node 网关 `src/` | Tabbit 会话、登录、附件上传、流式 SSE | 通过 `/__rust/session`、`/__rust/raw-models` 提供前门未移植的部分 |
+| Node 网关 `src/` | Tabbit 会话、登录、附件上传、流式写出 | 鉴权/路径/头解析走 Rust（请求以 `{url, headers}` 快照跨界）；流式帧由 Rust `buildChatSseFrames` 生成，Node 只执行 `writeHead/write/end` |
 | 录制回归 `rust/app-cases` | 151 个 HTTP 用例 | 当前 151/151 通过，6.0% 的用例由 Node 原版应答 |
+
+Node 侧的 `http-utils` 与 `openai-chat` 是**手工接线**的：`http-utils` 在调用 Rust 前把 live `IncomingMessage` 快照成普通对象，`openai-chat` 把 SSE 帧构造成本移入 Rust、`res` 留在 JS。不要对这两个 crate 运行 `rust-anything enable`，它会用裸原生赋值覆盖适配层并让循环引用的请求对象再次触发栈溢出（已写入 `rust/RULES.md`）。旧行为可用 `RUST_ANYTHING_MODE=old` 或对应 `RUST_ANYTHING_UNIT_*` 环境变量回退。
 
 前门把 Node 子进程的 stdin 保持为管道：前门退出或被强杀时管道关闭，Node 随父进程退出，不会留下后台浏览器或记录进程。Rust 与 Node 之间的回环请求走连接池，不经过 TLS。
 

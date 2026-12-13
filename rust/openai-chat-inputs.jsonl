@@ -1,0 +1,56 @@
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"gpt-4o","messages":[{"role":"user","content":"hello"}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"  tabbit/priority  ","messages":[{"role":"user","content":"hi"}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"messages":[{"role":"system","content":"be brief"},{"role":"user","content":"q"}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"text","text":"  padded  "}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"f","arguments":"{\"a\":1}"}}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"data:image/png;base64,iVBORw0KGgo="}}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"input_file","file":{"filename":"a.txt","file_data":"data:text/plain;base64,aGk="}}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"file","file":{"filename":"b.txt","file_data":"data:text/plain;base64,aGk="}}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"text","text":"x"},{"type":"image_url","image_url":{"url":"https://example.com/a.png"}}]}],"stream":true}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"tools":[{"type":"function","function":{"name":"f","description":"d","parameters":{"type":"object"}}}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"tool_choice":"auto"}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"tool_choice":{"type":"function","function":{"name":"f"}}}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"metadata":{"user_id":"u1","n":1e+21,"z":0}}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"max_tokens":256}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"max_completion_tokens":128}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"max_completion_tokens":"0","max_tokens":"64"}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"reasoning_effort":"high"}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"thinking":{"type":"enabled","budget_tokens":1024}}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"reasoning":{"effort":"low"}}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"emoji 🎉 中文 ünïcode"}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"","messages":[]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m"}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{}]}
+{"fn":"normalizeChatCompletionsRequest","args":[null]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"$undefined":true}]}
+{"fn":"normalizeChatCompletionsRequest","args":["just a string"]}
+{"fn":"normalizeChatCompletionsRequest","args":[[{"role":"user","content":"x"}]]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":42}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":[{"type":"weird","a":1}]}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"t"}],"tools":"nope","tool_choice":5}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"line1\nline2\ttab \"q\" \\ end"}]}]}
+{"fn":"normalizeChatCompletionsRequest","args":[{"model":"m","messages":[{"role":"user","content":"big 1e21 -0 0.1 12345678901234567890"}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"hello"}],"selectedModel":"tabbit/Default","usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"a"},{"type":"text","text":"b"}],"selectedModel":"","usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"tool_use","id":"call_1","name":"f","input":{"a":1}}],"usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"tool_use","name":"no_id","input":{}}],"usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"mixed"},{"type":"tool_use","id":"call_2","name":"g","input":{"s":"ünïcode 🎉"}},{"type":"weird"}],"selectedModel":"tabbit/x"}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"  space  "}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"   "}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":5}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text"}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[null]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"x"}],"usageEstimate":{"input_tokens":0,"output_tokens":0}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"x"}],"usageEstimate":{"total_tokens":99}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"x"}],"usageEstimate":{"$undefined":true}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"tool_use","id":"call_3","name":"f","input":null}],"usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"tool_use","id":"call_4","name":"f","input":{"n":1e+21,"z":0,"f":0.1}}],"usageEstimate":{"input_tokens":12,"output_tokens":5}}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"x"}],"selectedModel":"tabbit/y"}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":null,"requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"x"}],"selectedModel":""}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"line1\nline2\ttab \"q\" \\ end"}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"contentBlocks":[{"type":"text","text":"emoji 🎉 中文"}],"usageEstimate":{"input_tokens":1e+21,"output_tokens":0}}]}
+{"fn":"buildChatCompletionResponse","args":[null,{"contentBlocks":[{"type":"text","text":"x"}]}]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},null]}
+{"fn":"buildChatCompletionResponse","args":[{"publicModel":"tabbit/Default","requestedModel":"tabbit/priority"},{"$undefined":true}]}
