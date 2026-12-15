@@ -24,6 +24,8 @@ Long thinking sessions get a 10-minute internal read timeout, and when Tabbit's 
 
 The release build uses `opt-level=3`, fat LTO, `codegen-units=1`, symbol stripping, and mimalloc; on this Windows machine the front door binary shrank from 6.25 MiB to 5.85 MiB, and a cold start answers `/health` with 200 in about 1.4 seconds.
 
+Read together, these numbers make the port's progress concrete: all 151 recorded HTTP cases pass, only 6.0% are still answered by the original Node gateway, and the rest are answered by the Rust front door; the binary is about 0.4 MiB smaller than before the rename, and a cold start serves requests in about 1.4 seconds. The direct channel keeps text-request latency at roughly 4-7 seconds (lower than web automation) with incremental streaming, and room reuse sidesteps the ~20,500-character single-message limit - measured rooms stay reliable up to roughly 266k-281k characters.
+
 ## Quick start
 
 Install dependencies once:
