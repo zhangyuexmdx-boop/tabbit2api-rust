@@ -836,13 +836,23 @@ function normalizeAnthropicBlock(block) {
   }
 
   if (block.type === "tool_use") {
+    let input = block.input;
+    if (typeof input === "string") {
+      try {
+        input = JSON.parse(input);
+      } catch {
+        input = { arguments: input };
+      }
+    }
     return [
       {
         type: "tool_use",
         id: cleanText(block.id) || randomId("toolu"),
         name: cleanText(block.name),
         input:
-          block.input && typeof block.input === "object" ? clone(block.input) : {},
+          input && typeof input === "object" && !Array.isArray(input)
+            ? clone(input)
+            : {},
       },
     ];
   }
@@ -859,8 +869,10 @@ function normalizeAnthropicBlock(block) {
     ];
   }
 
-  if (block.type === "thinking" && typeof block.text === "string") {
-    return [{ type: "text", text: block.text }];
+  if (block.type === "thinking" || block.type === "redacted_thinking") {
+    // Prior reasoning is not user-visible context for the Tabbit bridge. Anthropic clients send
+    // these blocks back in multi-turn tool loops; keeping them would only bloat the prompt.
+    return [];
   }
 
   if (isAnthropicAttachmentBlock(block)) {
@@ -928,6 +940,48 @@ function normalizeOpenAiMessageContent(message) {
   return normalizeOpenAiInputPart(contentValue);
 }
 
+function toolInputFromArguments(value) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return clone(value);
+  }
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : { arguments: value };
+    } catch {
+      return { arguments: value };
+    }
+  }
+  return {};
+}
+
+function toolOutputText(value) {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value
+      .map((entry) => toolOutputText(entry))
+      .filter(Boolean)
+      .join("\n");
+  }
+  if (value && typeof value === "object") {
+    if (typeof value.text === "string") {
+      return value.text;
+    }
+    if (typeof value.content === "string") {
+      return value.content;
+    }
+    if (Array.isArray(value.content)) {
+      return toolOutputText(value.content);
+    }
+    return JSON.stringify(value);
+  }
+  return value == null ? "" : String(value);
+}
+
 function normalizeOpenAiInputMessages(input) {
   if (!Array.isArray(input)) {
     const content = normalizeOpenAiInputPart(input);
@@ -938,12 +992,82 @@ function normalizeOpenAiInputMessages(input) {
   const looseContent = [];
 
   for (const entry of input) {
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      // Responses API tool items: function_call / function_call_output (and the custom tool
+      // variants) are not messages, but they carry the whole agent tool loop.
+      if (entry.type === "function_call" || entry.type === "custom_tool_call") {
+        const callId =
+          cleanText(entry.call_id) || cleanText(entry.id) || randomId("call");
+        const name = cleanText(entry.name);
+        if (name) {
+          const toolUse = {
+            type: "tool_use",
+            id: callId,
+            name,
+            input: toolInputFromArguments(
+              entry.arguments ?? entry.input ?? entry.action,
+            ),
+          };
+          const previous = messages.at(-1);
+          if (previous?.role === "assistant" && Array.isArray(previous.content)) {
+            previous.content.push(toolUse);
+          } else {
+            messages.push({ role: "assistant", content: [toolUse] });
+          }
+        }
+        continue;
+      }
+
+      if (
+        entry.type === "function_call_output" ||
+        entry.type === "custom_tool_call_output"
+      ) {
+        const callId =
+          cleanText(entry.call_id) || cleanText(entry.id) || randomId("call");
+        const text = toolOutputText(entry.output);
+        const toolResult = {
+          type: "tool_result",
+          tool_use_id: callId,
+          is_error: false,
+          content: [{ type: "text", text }],
+        };
+        const previous = messages.at(-1);
+        if (
+          previous?.role === "user" &&
+          Array.isArray(previous.content) &&
+          previous.content.length > 0 &&
+          previous.content.every((block) => block?.type === "tool_result")
+        ) {
+          previous.content.push(toolResult);
+        } else {
+          messages.push({ role: "user", content: [toolResult] });
+        }
+        continue;
+      }
+
+      if (
+        entry.type === "reasoning" ||
+        entry.type === "item_reference" ||
+        entry.type === "web_search_call"
+      ) {
+        continue;
+      }
+    }
+
     if (isOpenAiMessageInput(entry)) {
       const content = normalizeOpenAiMessageContent(entry);
       if (content.length) {
         messages.push({
           role: cleanText(entry.role) || "user",
           content,
+        });
+      } else if (
+        Array.isArray(entry.content) &&
+        entry.content.some(isOpenAiAttachmentPart)
+      ) {
+        messages.push({
+          role: cleanText(entry.role) || "user",
+          content: [{ type: "text", text: "Please analyze the attached file(s)." }],
         });
       }
       continue;
@@ -995,6 +1119,11 @@ function normalizeMessageArray(messages, blockNormalizer) {
         content = [{ type: "text", text: contentValue }];
       } else if (Array.isArray(contentValue)) {
         content = contentValue.flatMap(blockNormalizer);
+        if (!content.length && contentValue.some(isAnthropicAttachmentBlock)) {
+          content = [
+            { type: "text", text: "Please analyze the attached file(s)." },
+          ];
+        }
       } else if (contentValue && typeof contentValue === "object") {
         content = blockNormalizer(contentValue);
       }
@@ -1114,21 +1243,38 @@ export function normalizeOpenAiRequest(body) {
   const messages = normalizeOpenAiInputMessages(body?.input);
   const clientTools = [];
   for (const tool of Array.isArray(body?.tools) ? body.tools : []) {
-    if (tool?.type === "function" && tool.function?.name) {
+    // Responses API function tools are flat (`{type:"function", name, parameters}`); older
+    // clients and Chat Completions nest them under `function`. Accept both.
+    const definition =
+      tool?.type === "function" && tool?.function && typeof tool.function === "object"
+        ? tool.function
+        : tool?.type === "function"
+          ? tool
+          : null;
+    if (definition && typeof definition.name === "string" && definition.name.trim()) {
       clientTools.push({
         kind: "client",
-        name: tool.function.name,
+        name: definition.name.trim(),
         description:
-          typeof tool.function.description === "string"
-            ? tool.function.description.trim()
+          typeof definition.description === "string"
+            ? definition.description.trim()
             : "",
         inputSchema:
-          tool.function.parameters && typeof tool.function.parameters === "object"
-            ? clone(tool.function.parameters)
+          definition.parameters && typeof definition.parameters === "object"
+            ? clone(definition.parameters)
             : {},
       });
     }
   }
+
+  const rawToolChoice = body?.tool_choice ?? "auto";
+  const toolChoice =
+    rawToolChoice &&
+    typeof rawToolChoice === "object" &&
+    rawToolChoice.type === "function" &&
+    typeof rawToolChoice.name === "string"
+      ? { type: "tool", name: rawToolChoice.name.trim() }
+      : rawToolChoice;
 
   return {
     protocol: "openai-responses",
@@ -1144,7 +1290,7 @@ export function normalizeOpenAiRequest(body) {
       client: clientTools,
       server: [],
     },
-    toolChoice: body?.tool_choice ?? "auto",
+    toolChoice,
     metadata:
       body?.metadata && typeof body.metadata === "object" ? clone(body.metadata) : {},
     stream: Boolean(body?.stream),
@@ -1204,8 +1350,12 @@ function toolChoiceInstructions(toolChoice) {
     return "You must use exactly one tool if any suitable tool exists.";
   }
 
-  if (toolChoice.type === "tool" && typeof toolChoice.name === "string") {
-    return `You must use the tool named '${toolChoice.name}'.`;
+  if (
+    (toolChoice.type === "tool" || toolChoice.type === "function") &&
+    typeof (toolChoice.name || toolChoice.function?.name) === "string"
+  ) {
+    const name = toolChoice.name || toolChoice.function.name;
+    return `You must use the tool named '${name}'.`;
   }
 
   return "Tool usage is optional when helpful.";
@@ -1302,9 +1452,30 @@ function blockedClientToolNames(normalizedRequest) {
   return blocked;
 }
 
+function toolChoiceAllows(toolChoice, name) {
+  if (!toolChoice) {
+    return true;
+  }
+  if (toolChoice === "none" || toolChoice.type === "none") {
+    return false;
+  }
+  const forced =
+    toolChoice.type === "tool" || toolChoice.type === "function"
+      ? cleanText(toolChoice.name || toolChoice.function?.name)
+      : "";
+  if (forced) {
+    return forced === name;
+  }
+  return true;
+}
+
 function activeClientTools(normalizedRequest) {
   const blocked = blockedClientToolNames(normalizedRequest);
-  return normalizedRequest.tools.client.filter((tool) => !blocked.has(tool.name));
+  return normalizedRequest.tools.client.filter(
+    (tool) =>
+      !blocked.has(tool.name) &&
+      toolChoiceAllows(normalizedRequest.toolChoice, tool.name),
+  );
 }
 
 function unavailableClientToolUses(parsedBlocks, normalizedRequest) {
@@ -1717,7 +1888,7 @@ function renderStructuredPrompt(normalizedRequest, options = {}) {
   }));
   const systemContent = sanitizeClientSystemForTools(
     normalizedRequest.system,
-    (normalizedRequest.tools?.client || []).length > 0,
+    activeClientTools(normalizedRequest).length > 0,
   );
   const sections = [
     "This chat is relayed through a local client program that parses your reply.",
@@ -2128,7 +2299,7 @@ function normalizeEnvelopeBlock(block) {
       type: "tool_use",
       id: cleanText(block.id) || randomId("toolu"),
       name: block.name.trim(),
-      input: block.input && typeof block.input === "object" ? clone(block.input) : {},
+      input: toolInputFromArguments(block.input),
     };
   }
 
@@ -2141,7 +2312,7 @@ function normalizeEnvelopeBlock(block) {
       type: "server_tool_use",
       id: cleanText(block.id) || randomId("srvtoolu"),
       name: block.name.trim(),
-      input: block.input && typeof block.input === "object" ? clone(block.input) : {},
+      input: toolInputFromArguments(block.input),
     };
   }
 
@@ -2255,7 +2426,7 @@ async function repairStructuredEnvelope(rawText, normalizedRequest, deps, model,
     ),
     "",
     "Original output:",
-    rawText,
+    rawText.length > 12000 ? `${rawText.slice(0, 12000)}\n[... truncated ...]` : rawText,
   ].join("\n");
 
   const repairResult = await deps.sendPromptToTabbit({
@@ -2428,6 +2599,10 @@ function gatewayRequestKey(normalizedRequest) {
       model,
       JSON.stringify(normalizedRequest.system || []),
       JSON.stringify(normalizedRequest.tools?.client || []),
+      JSON.stringify(normalizedRequest.tools?.server || []),
+      JSON.stringify(normalizedRequest.toolChoice ?? null),
+      JSON.stringify(normalizedRequest.thinking ?? null),
+      String(normalizedRequest.maxOutputTokens ?? ""),
       JSON.stringify(normalizedRequest.messages || []),
       attachmentFingerprint(normalizedRequest.attachments),
     ].join("\u0000");
@@ -2933,6 +3108,32 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
         });
         workingMessages.push(fileContentRetryMessage());
         continue;
+      } else if (tabbitText.length > Math.min(12000, TABBIT_PROMPT_MAX_CHARS - 1500)) {
+        const fallbackText = cleanText(tabbitText);
+        if (fallbackText) {
+          return {
+            ok: true,
+            contentBlocks: [{ type: "text", text: fallbackText }],
+            stopReason: "end_turn",
+            selectedModel: tabbitResult.gatewayModelId,
+            attemptedModels: tabbitResult.attemptedModels || [],
+            fallbackHappened: Boolean(tabbitResult.fallbackHappened),
+            ...(tabbitResult.source ? { source: tabbitResult.source } : {}),
+            ...(tabbitResult.remappedFrom
+              ? { remappedFrom: tabbitResult.remappedFrom }
+              : {}),
+            usageEstimate,
+            rawText: tabbitText,
+          };
+        }
+        return {
+          ok: false,
+          error: "invalid_request",
+          detail:
+            parseError instanceof Error
+              ? parseError.message
+              : "The Tabbit reply could not be converted into a structured response.",
+        };
       } else {
         const repaired = await repairStructuredEnvelope(
           tabbitText,
@@ -3079,6 +3280,43 @@ async function runSessionInternal(normalizedRequest, deps, options = {}) {
     try {
       validateSelectedTools(parsed.contentBlocks, workingRequest);
     } catch (error) {
+      const invalidTool = parsed.contentBlocks.find(
+        (block) =>
+          (block.type === "tool_use" || block.type === "server_tool_use") &&
+          !activeClientTools(workingRequest).some(
+            (tool) => tool.name === block.name,
+          ) &&
+          !workingRequest.tools.server.some((tool) => tool.name === block.name),
+      );
+      if (invalidTool) {
+        const available = [
+          ...activeClientTools(workingRequest).map((tool) => tool.name),
+          ...workingRequest.tools.server.map((tool) => tool.name),
+        ];
+        workingMessages.push({
+          role: "assistant",
+          content: clone(parsed.contentBlocks),
+        });
+        workingMessages.push({
+          role: "user",
+          content: [
+            {
+              type: "tool_result",
+              tool_use_id: invalidTool.id,
+              is_error: true,
+              content: [
+                {
+                  type: "text",
+                  text: `Tool '${invalidTool.name}' is not available in this turn. Available tools: ${
+                    available.length ? available.join(", ") : "(none)"
+                  }. Return exactly one JSON envelope using only the available tools.`,
+                },
+              ],
+            },
+          ],
+        });
+        continue;
+      }
       return {
         ok: false,
         error: "invalid_request",

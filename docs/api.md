@@ -33,6 +33,7 @@ tabbit/priority
 | `GET /health` | 本地健康检查 |
 | `GET /v1/models` | OpenAI / Anthropic 模型列表 |
 | `GET /v1/models/{model_id}` | 单模型详情 |
+| `GET /v1/quotas` | 当前 Tabbit 订阅周期用量（需 API key） |
 | `POST /v1/responses` | OpenAI Responses |
 | `POST /v1/chat/completions` | OpenAI Chat Completions |
 | `POST /v1/assistants` | OpenAI Assistants |
@@ -85,15 +86,27 @@ tabbit2api-rust login --refresh
 - 默认返回 OpenAI `models` 列表结构
 - 当请求头包含 `anthropic-version` 或 `x-api-key` 时，返回 Anthropic 风格模型列表
 - `tabbit/priority` 是虚拟模型别名，会按内置优先级路由到实际模型
+- 目录中的具体模型（`tabbit/Default`、`tabbit/GLM-5.3-Flash` 等）也可直接使用
+- Anthropic 风格列表会同时列出 `tabbit/priority` 与当前可用目录模型
 
 ## `GET /v1/models/{model_id}`
 
-- 当前推荐统一使用 `tabbit/priority`
+- `tabbit/priority`、目录中的 `tabbit/<model>` 以及 Claude 风格模型名（如 `claude-sonnet-4-5`）都可解析
 - 路径中的 `/` 需要 URL 编码，例如：
 
 ```text
 GET /v1/models/tabbit%2Fpriority
 ```
+
+## `GET /v1/quotas`
+
+读取当前已登录 Tabbit 账号的订阅周期用量，供 Fmodel 等本地额度管理工具使用：
+
+```powershell
+curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/quotas
+```
+
+返回中的 `usage_percentage` 是 Tabbit 网页显示的**已用百分比**，不是 token 数、货币余额或剩余积分。响应同时提供计划名称、状态、周期与重置时间，并主动移除 `user_id` 等账号标识。该接口读取 Tabbit 网页内部接口，不是官方公开 API；上游改版时可能暂时不可用，网关会返回错误而不会猜测额度。
 
 ## `POST /v1/responses`
 
@@ -102,8 +115,11 @@ GET /v1/models/tabbit%2Fpriority
 重点行为：
 
 - 默认从 `input` 中抽取文本内容
+- 支持 Responses 的 `function_call` / `function_call_output`（及 `custom_tool_call*`）历史项
+- 工具定义同时接受 Responses 扁平格式（`{type:"function", name, parameters}`）与嵌套 `function` 格式
+- 非流式返回 `message` 与 `function_call` 输出项；流式返回 `response.function_call_arguments.delta/done` 等完整事件，并回填真实 `usage`
+- 失败时以标准 `response.failed` 事件结束流
 - 支持常见图片、PDF、HTML 和远程 URL 附件
-- 支持同步返回和 SSE 流式返回
 - 当模型不可用时会按优先级进行有限回退
 
 ## `POST /v1/chat/completions`
@@ -113,9 +129,11 @@ GET /v1/models/tabbit%2Fpriority
 重点行为：
 
 - 接收 `messages`
-- 支持 `stream`
-- 支持工具调用的结构化来回传递
-- 仍使用 `tabbit/priority` 作为统一模型入口
+- 支持 `stream`，流式工具调用增量携带 `index`，非流式最终 `message.tool_calls` 不携带 `index`
+- 支持 `stream_options.include_usage`（结束时追加 `choices: []` 的 usage 块）
+- 支持工具调用的结构化来回传递；`tool_choice: "none"` 会真正隐藏工具
+- 未知工具名会作为错误工具结果回喂模型重试，而不是直接让整轮失败
+- 仍使用 `tabbit/priority` 作为统一模型入口，也可直接指定目录模型
 
 ## Assistants / Threads / Runs 兼容层
 
@@ -146,7 +164,8 @@ Anthropic Messages 兼容层，适合 Claude Code、OpenClaw 等客户端。
 重点行为：
 
 - 接受 Anthropic 风格消息结构
-- 支持流式事件
+- 模型名接受 `tabbit/priority`、`tabbit/<model>`，以及 `claude-*` / `anthropic/*`（映射到 `TABBIT_ANTHROPIC_DEFAULT_MODEL`，默认 `tabbit/priority`）
+- 支持流式事件与 `tool_use` / `tool_result` 多轮工具循环
 - 支持附件透传到 Tabbit 侧能力
 
 ## `POST /v1/messages/count_tokens`

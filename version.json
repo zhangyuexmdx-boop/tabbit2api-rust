@@ -1,0 +1,15 @@
+{
+  "version": "1.1.0",
+  "channel": "local",
+  "features": [
+    "openai-compatible-gateway",
+    "anthropic-compatible-gateway",
+    "tabbit-subscription-quota",
+    "fmodel-manual-provider"
+  ],
+  "artifact": {
+    "path": "bin/tabbit2api-rust.exe",
+    "size": 6413824,
+    "sha256": "d675ecad3f9dc80e215a520f3322c5a70ea559ba961c7890a8aac1d35c530c23"
+  }
+}

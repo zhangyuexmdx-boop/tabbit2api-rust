@@ -10,6 +10,7 @@ import {
 } from "./config.js";
 import { materializeAttachmentsForUpload } from "./attachments.js";
 import { prepareLabProfile } from "./profile.js";
+import { syncTabbitCookiesFromLocalAgent } from "./tabbit-cookie-sync.js";
 import { launchTabbitSession, openPage } from "./tabbit-session.js";
 import {
   buildGatewayCatalogBundle,
@@ -25,8 +26,9 @@ export { classifyAttemptFailure, toGatewayModelId } from "./tabbit-bridge-core.j
 
 const DEFAULT_TIMEOUT_MS = Number(process.env.TABBIT_SEND_TIMEOUT_MS || 180_000);
 const MODEL_CACHE_MS = Number(process.env.TABBIT_MODEL_CACHE_MS || 300_000);
+const QUOTA_CACHE_MS = Number(process.env.TABBIT_QUOTA_CACHE_MS || 30_000);
 const ROUTE_FALLBACK =
-  String(process.env.TABBIT_ROUTE_FALLBACK ?? "1").toLowerCase() !== "0";
+  String(process.env.TABBIT_ROUTE_FALLBACK ?? "0").toLowerCase() !== "0";
 const DIRECT_API_ENABLED =
   String(process.env.TABBIT_DIRECT_API ?? "1").toLowerCase() !== "0";
 const RPM_START = Number(process.env.TABBIT_RPM_START || 6);
@@ -190,6 +192,7 @@ const LARGE_AGENT_PROMPT_CHARS = 20_500;
 let bridgePromise = null;
 let chatPagePromise = null;
 let modelCache = null;
+let quotaCache = null;
 let sendQueue = Promise.resolve();
 let activeSendCount = 0;
 let lastBridgeError = null;
@@ -327,7 +330,7 @@ export function shouldFallbackToTabbitUi(result) {
     result &&
       !result.ok &&
       result.error === "send_threw" &&
-      /Unable to find Tabbit sendMessage function/i.test(
+      /Unable to find Tabbit (?:sendMessage function|chat mode constants)/i.test(
         cleanText(result.detail),
       ),
   );
@@ -606,7 +609,7 @@ async function applyUiThinking(page, modelName, effort) {
     .locator(
       '[data-model-selector-thinking-content] input[aria-label="思考强度"]',
     )
-    .waitFor({ state: "attached", timeout: 10_000 });
+    .waitFor({ state: "attached", timeout: 3_000 });
 
   const result = await page.evaluate(
     ({ targetEffort }) => {
@@ -798,60 +801,8 @@ async function injectUiAttachments(page, attachments) {
       const filename = attachment.filename || "attachment";
       expectedChips += 1;
 
-      const injected = await page.evaluate(
-        async ({ base64, filename, mimeType }) => {
-          const editorEl = document.querySelector('[data-chip-editor="true"]');
-          if (!editorEl) {
-            return { ok: false, detail: "Tabbit composer is not available." };
-          }
-
-          const binary = atob(base64);
-          const bytes = new Uint8Array(binary.length);
-          for (let index = 0; index < binary.length; index += 1) {
-            bytes[index] = binary.charCodeAt(index);
-          }
-          const file = new File([bytes], filename, {
-            type: mimeType || "application/octet-stream",
-          });
-          const dataTransfer = new DataTransfer();
-          dataTransfer.items.add(file);
-
-          editorEl.focus();
-          const range = document.createRange();
-          range.selectNodeContents(editorEl);
-          range.collapse(false);
-          const selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-
-          const fire = (target, type) => {
-            target.dispatchEvent(
-              new ClipboardEvent(type, {
-                clipboardData: dataTransfer,
-                bubbles: true,
-                cancelable: true,
-              }),
-            );
-          };
-          fire(editorEl, "paste");
-          fire(document, "paste");
-          return { ok: true };
-        },
-        {
-          base64: attachment.bytes,
-          filename,
-          mimeType: attachment.mimeType,
-        },
-      );
-
-      if (!injected?.ok) {
-        return {
-          ok: false,
-          detail:
-            injected?.detail || `Failed to inject attachment '${filename}'.`,
-        };
-      }
-
+      const mimeType = attachment.mimeType || "application/octet-stream";
+      const buffer = Buffer.from(attachment.bytes, "base64");
       const chipShows = () =>
         page.evaluate(
           ({ expected, filename }) => {
@@ -860,9 +811,18 @@ async function injectUiAttachments(page, attachments) {
               return false;
             }
             const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
-            const titled = Array.from(editorEl.querySelectorAll("[title]")).some(
-              (node) => node.getAttribute("title") === filename,
-            );
+            const compact = (value) => (value || "").replace(/\s+/g, "");
+            const titled = Array.from(
+              editorEl.querySelectorAll("[data-chip-type], [title]"),
+            ).some((node) => {
+              const title = node.getAttribute("title") || "";
+              const text = compact(node.textContent);
+              return (
+                title === filename ||
+                title.includes(filename) ||
+                (text && text.includes(compact(filename)))
+              );
+            });
             return chipCount >= expected || titled;
           },
           { expected: expectedChips, filename },
@@ -870,58 +830,98 @@ async function injectUiAttachments(page, attachments) {
 
       let attached = false;
       try {
-        await page.waitForFunction(
-          ({ expected, filename }) => {
-            const editorEl = document.querySelector('[data-chip-editor="true"]');
-            if (!editorEl) {
-              return false;
-            }
-            const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
-            const titled = Array.from(editorEl.querySelectorAll("[title]")).some(
-              (node) => node.getAttribute("title") === filename,
-            );
-            return chipCount >= expected || titled;
-          },
-          { expected: expectedChips, filename },
-          { timeout: 15_000 },
-        );
-        attached = true;
-      } catch {
+        // The composer mounts its hidden file input only after the reference menu is opened.
+        // Never synthesize a ClipboardEvent paste here: Tabbit Browser closes the tab when a
+        // script-created paste carries a File, which kills the whole Playwright context.
+        let input = page.locator('input[type="file"]').last();
+        if ((await input.count()) === 0) {
+          const addButton = page
+            .locator('button[aria-label="添加引用内容"]')
+            .last();
+          if ((await addButton.count()) > 0) {
+            await addButton.click().catch(() => {});
+            await page.waitForTimeout(500);
+          }
+          input = page.locator('input[type="file"]').last();
+        }
+
+        if ((await input.count()) > 0) {
+          await input.setInputFiles({ name: filename, mimeType, buffer });
+          await page.waitForFunction(
+            ({ expected, filename }) => {
+              const editorEl = document.querySelector('[data-chip-editor="true"]');
+              if (!editorEl) {
+                return false;
+              }
+              const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
+              const compact = (value) => (value || "").replace(/\s+/g, "");
+              const titled = Array.from(
+                editorEl.querySelectorAll("[data-chip-type], [title]"),
+              ).some((node) => {
+                const title = node.getAttribute("title") || "";
+                const text = compact(node.textContent);
+                return (
+                  title === filename ||
+                  title.includes(filename) ||
+                  (text && text.includes(compact(filename)))
+                );
+              });
+              return chipCount >= expected || titled;
+            },
+            { expected: expectedChips, filename },
+            { timeout: 60_000 },
+          );
+          attached = true;
+        }
+      } catch (error) {
         console.warn(
-          `[tabbit-attach] paste produced no chip for ${filename} (${attachment.mimeType || "unknown"}, ${Math.floor(((attachment.bytes || "").length * 3) / 4)} bytes); trying the file input`,
+          `[tabbit-attach] file input path failed for ${filename}: ${serializeError(error)}`,
         );
       }
 
       if (!attached) {
-        // The composer keeps a hidden file input for its attach button; drive it natively.
         try {
-          const input = page.locator('input[type="file"]').last();
-          if ((await input.count()) > 0) {
-            await input.setInputFiles({
-              name: filename,
-              mimeType: attachment.mimeType || "application/octet-stream",
-              buffer: Buffer.from(attachment.bytes, "base64"),
-            });
-            await page.waitForFunction(
-              ({ expected, filename }) => {
-                const editorEl = document.querySelector('[data-chip-editor="true"]');
-                if (!editorEl) {
-                  return false;
-                }
-                const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
-                const titled = Array.from(editorEl.querySelectorAll("[title]")).some(
-                  (node) => node.getAttribute("title") === filename,
-                );
-                return chipCount >= expected || titled;
-              },
-              { expected: expectedChips, filename },
-              { timeout: 60_000 },
-            );
-            attached = true;
+          const uploadItem = page
+            .getByText("上传本地文件", { exact: true })
+            .last();
+          if ((await uploadItem.count()) > 0) {
+            const chooserPromise = page
+              .waitForEvent("filechooser", { timeout: 5000 })
+              .catch(() => null);
+            await uploadItem.click().catch(() => {});
+            const chooser = await chooserPromise;
+            if (chooser) {
+              await chooser.setFiles({ name: filename, mimeType, buffer });
+              await page.waitForFunction(
+                ({ expected, filename }) => {
+                  const editorEl = document.querySelector('[data-chip-editor="true"]');
+                  if (!editorEl) {
+                    return false;
+                  }
+                  const chipCount = editorEl.querySelectorAll("[data-chip-type]").length;
+                  const compact = (value) => (value || "").replace(/\s+/g, "");
+                  const titled = Array.from(
+                    editorEl.querySelectorAll("[data-chip-type], [title]"),
+                  ).some((node) => {
+                    const title = node.getAttribute("title") || "";
+                    const text = compact(node.textContent);
+                    return (
+                      title === filename ||
+                      title.includes(filename) ||
+                      (text && text.includes(compact(filename)))
+                    );
+                  });
+                  return chipCount >= expected || titled;
+                },
+                { expected: expectedChips, filename },
+                { timeout: 60_000 },
+              );
+              attached = true;
+            }
           }
         } catch (error) {
           console.warn(
-            `[tabbit-attach] file input path failed for ${filename}: ${serializeError(error)}`,
+            `[tabbit-attach] file chooser path failed for ${filename}: ${serializeError(error)}`,
           );
         }
       }
@@ -1245,13 +1245,32 @@ async function createBridge() {
 
   const context = await launchTabbitSession(profile.labProfileDir);
 
+  // A profile cloned while the user's browser is open can be missing the extension token.
+  // Pull the live browser's Tabbit cookies once at startup; no page load is needed for this.
+  try {
+    await syncTabbitCookiesFromLocalAgent(context);
+  } catch {
+    // Best effort; a 401 during a request triggers the same sync again.
+  }
+
   const bridge = {
     context,
     page: null,
     profile,
   };
 
+  const browser = context.browser();
+  if (browser) {
+    browser.on("disconnected", () => {
+      console.warn("[tabbit-bridge] browser disconnected");
+    });
+  }
+  context.on("page", (page) => {
+    page.on("crash", () => console.warn("[tabbit-bridge] page crashed"));
+    page.on("close", () => console.warn(`[tabbit-bridge] page closed (remaining=${context.pages().length})`));
+  });
   context.on("close", () => {
+    console.warn("[tabbit-bridge] context closed");
     if (bridgePromise) {
       bridgePromise = null;
     }
@@ -1294,6 +1313,60 @@ async function ensureChatPage(bridge) {
   return page;
 }
 
+function loginFlagsFromState(loginState) {
+  const direct = loginState?.loginState;
+  const nested = direct?.loginState;
+  const flags =
+    nested && typeof nested === "object"
+      ? nested
+      : direct && typeof direct === "object"
+        ? direct
+        : loginState;
+  return Boolean(flags?.isLoggedIn || flags?.hasToken);
+}
+
+export async function ensureLiveSessionCookies(
+  bridge,
+  page,
+  { force = false, syncCookies = syncTabbitCookiesFromLocalAgent } = {},
+) {
+  if (force) {
+    // A direct-API login_required proves the cookies already in the context are rejected, even
+    // when the cloned profile still shows a stale token. Re-pull the live browser's cookies —
+    // bypassing the cached result and the signed-in gate — so the retry's forced header refresh
+    // can actually succeed instead of staying 401 until the whole gateway is restarted.
+    return syncCookies(bridge.context);
+  }
+  if (bridge.sessionCookiesPromise) {
+    return bridge.sessionCookiesPromise;
+  }
+  bridge.sessionCookiesPromise = (async () => {
+    let alreadySignedIn = false;
+    try {
+      alreadySignedIn = loginFlagsFromState(
+        (await readLoginState(page)).loginState,
+      );
+    } catch {
+      // A cookie transfer can still recover a fresh or partially copied profile.
+    }
+    if (alreadySignedIn) {
+      return 0;
+    }
+
+    const copied = await syncCookies(bridge.context);
+    if (copied > 0) {
+      await page.reload({ waitUntil: "domcontentloaded", timeout: 60_000 });
+      await waitForTabbitPageReady(page);
+    }
+    return copied;
+  })();
+  try {
+    return await bridge.sessionCookiesPromise;
+  } catch {
+    return 0;
+  }
+}
+
 async function readLoginState(page) {
   // The Tabbit SPA can navigate right after it looks ready (auth/model refresh), destroying the
   // execution context. A single re-evaluate after the page settles keeps the session alive.
@@ -1334,11 +1407,20 @@ function loginStateFlags(loginState) {
 
 function isLoggedOut(loginState) {
   const flags = loginStateFlags(loginState);
-  return Boolean(
-    flags &&
-      flags.isLoggedIn === false &&
-      flags.hasToken === false,
-  );
+  if (!flags || !(flags.isLoggedIn === false && flags.hasToken === false)) {
+    return false;
+  }
+  // `chrome.tabSignin.getLoginState()` can report stale flags (for example while
+  // localDataMergeRequired is true) even though the runtime profile's cookies are valid and
+  // the chat composer is rendered. Only call it logged out when the page itself is unusable.
+  if (
+    loginState?.hasComposer &&
+    !loginState?.isLoginPage &&
+    !loginState?.hasBrowserGateMessage
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function promptDiagnostics(prompt) {
@@ -2459,6 +2541,128 @@ async function getDirectCookieHeader(bridge, { force = false } = {}) {
   return cachedCookieHeader;
 }
 
+function finiteNumber(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value.trim().replace(/%$/, ""));
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function textOrNull(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function booleanOrNull(value) {
+  return typeof value === "boolean" ? value : null;
+}
+
+/**
+ * Turns Tabbit's subscription commerce payload into a small, stable surface.
+ * It intentionally drops account identifiers and does not reinterpret the
+ * percentage as tokens, money, or a model-specific multiplier.
+ */
+export function normalizeTabbitQuota(payload, fetchedAt = new Date()) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new Error("Tabbit quota response was not a JSON object.");
+  }
+
+  const plans = Array.isArray(payload.membership_plan_details)
+    ? payload.membership_plan_details
+    : [];
+  const activePlan =
+    plans.find((plan) => plan?.status === "active") || plans[0] || null;
+
+  return {
+    provider: "tabbit",
+    quota_kind: "subscription_usage",
+    plan:
+      textOrNull(activePlan?.plan_display_name) ||
+      textOrNull(payload.member_level),
+    plan_level:
+      textOrNull(activePlan?.plan_level) || textOrNull(payload.member_level),
+    plan_status: textOrNull(activePlan?.status),
+    usage_percentage: finiteNumber(payload.usage_percentage),
+    remaining_reset_hours: finiteNumber(payload.remaining_reset_hours),
+    remaining_reset_minutes: finiteNumber(payload.remaining_reset_minutes),
+    current_cycle_start: textOrNull(payload.current_cycle_start),
+    current_cycle_end: textOrNull(payload.current_cycle_end),
+    membership_end_time: textOrNull(payload.membership_end_time),
+    membership_entitlement_end_time: textOrNull(
+      payload.membership_entitlement_end_time,
+    ),
+    is_subscription: booleanOrNull(payload.is_subscription),
+    is_cancel_subscription: booleanOrNull(payload.is_cancel_subscription),
+    unused_reset_coupon_count: finiteNumber(payload.unused_reset_coupon_count),
+    source: "tabbit_web_commerce",
+    official: false,
+    fetched_at: new Date(fetchedAt).toISOString(),
+  };
+}
+
+export async function getTabbitQuota({ force = false } = {}) {
+  if (
+    !force &&
+    quotaCache &&
+    quotaCache.expiresAt > Date.now()
+  ) {
+    return quotaCache.value;
+  }
+
+  const bridge = await ensureBridge();
+  const url = `${TABBIT_WEB_ORIGIN}/api/commerce/quota/v1/usage`;
+  let answer;
+  try {
+    const page = await ensureChatPage(bridge);
+    await ensureLiveSessionCookies(bridge, page);
+    answer = await evaluateTabbitPageWithNavigationRetry(
+      page,
+      async (target) => {
+        const response = await fetch(target, {
+          credentials: "include",
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(20_000),
+        });
+        const text = await response.text();
+        let body = null;
+        try {
+          body = text ? JSON.parse(text) : null;
+        } catch {
+          // The caller reports a stable error without echoing response content.
+        }
+        return { ok: response.ok, status: response.status, body };
+      },
+      url,
+    );
+  } catch (error) {
+    rememberBridgeError(error, "getTabbitQuota");
+    throw new Error(
+      `Tabbit quota request failed: ${serializeError(error)}`,
+    );
+  }
+
+  if (!answer.ok) {
+    const error = new Error(`Tabbit quota request failed: HTTP ${answer.status}`);
+    rememberBridgeError(error, "getTabbitQuota");
+    throw error;
+  }
+
+  if (!answer.body) {
+    const wrapped = new Error("Tabbit quota response was not valid JSON.");
+    rememberBridgeError(wrapped, "getTabbitQuota");
+    throw wrapped;
+  }
+  const value = normalizeTabbitQuota(answer.body);
+  quotaCache = {
+    expiresAt: Date.now() + QUOTA_CACHE_MS,
+    value,
+  };
+  return value;
+}
+
 function directHeaders(cookieHeader, accept = "application/json") {
   return {
     cookie: cookieHeader,
@@ -2690,6 +2894,10 @@ async function runDirectRequest(cookieHeader, options) {
         index = buffer.indexOf("\n\n");
       }
     }
+    if (!stop && buffer.trim()) {
+      stop = handleBlock(buffer);
+      buffer = "";
+    }
   } finally {
     await reader.cancel().catch(() => {});
     cleanupRoom();
@@ -2869,6 +3077,9 @@ async function sendUsingDirectApi(
       if (result.error === "login_required" && !cookieRefreshed) {
         bridgeStats.authFailures += 1;
         cookieRefreshed = true;
+        // The forced header refresh below only re-reads the same rejected cookies from the
+        // context; re-sync the live browser's cookies first so the retry can actually succeed.
+        await ensureLiveSessionCookies(bridge, bridge.page, { force: true });
         continue;
       }
 
@@ -3148,7 +3359,10 @@ export async function sendPromptToTabbit({
             roomId,
             keepRoom,
             signal,
-            clientMessageId,
+            clientMessageId:
+              index === 0 || !clientMessageId
+                ? clientMessageId
+                : `${String(clientMessageId).slice(0, 40)}_r${index}_${crypto.randomBytes(4).toString("hex")}`,
           };
           result = await sendUsingDirectApi(bridge, directOptions);
           if (!result.ok && result.error === "cancelled") {

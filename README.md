@@ -92,6 +92,31 @@ curl.exe http://127.0.0.1:50124/health
 curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/models
 ```
 
+查看当前 Tabbit 账号的订阅周期用量：
+
+```powershell
+curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/quotas
+```
+
+`usage_percentage` 是已用百分比，不会伪装成 token 或余额；响应已剔除用户标识。此接口读取 Tabbit 网页内部接口，不是官方公开 API。
+
+### 接入 DSH Future Fmodel 与 Qoder
+
+本机已经安装 DSH Future 的 Fmodel（`127.0.0.1:3425`）和 Qoder 时，可运行：
+
+```powershell
+node scripts\register-fmodel.mjs
+```
+
+脚本会先备份运行配置，再幂等追加以下显式模型：
+
+- `tabbit/Default`：`free_unlimited`，适合做连通性检查。
+- `tabbit/GLM-5.3-Flash`：`free_metered`，会使用订阅计量额度。
+- `tabbit/MiniMax-M4`：`premium_only`，高级模型，须由用户明确选择。
+- `tabbit/DeepSeek-V4.1-Flash-1214`：`free_metered`，1214 版新模型，思考档位 low/high/max。
+
+它们都是独立模型，不会进入 `auto-free`、`deepseek-flash` 或 `subq` 等自动池，也不会跨模型重试。Fmodel 通过 `/v1/quotas?vendor=1` 展示 Tabbit 的订阅已用百分比、计划与重置时间；由于 Tabbit 没有公开模型倍率或逐请求积分，这个数不会被伪装成可扣减的 token 预算。配置变更后需重启 Fmodel 才由新进程读取；Qoder 需要重启或重新加载设置才能显示新增模型。
+
 ## 支持的平台
 
 - Windows：官方支持
@@ -101,8 +126,8 @@ curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/mo
 默认路径：
 
 ```text
-Windows 可执行文件: %USERPROFILE%\AppData\Local\Tabbit\Application\Tabbit.exe 或 Tabbit Browser.exe
-Windows 用户数据目录: %USERPROFILE%\AppData\Local\Tabbit\User Data
+Windows 可执行文件: %LOCALAPPDATA%\Tabbit Browser\Application\Tabbit Browser.exe，兼容旧版 %LOCALAPPDATA%\Tabbit\Application\Tabbit.exe
+Windows 用户数据目录: %LOCALAPPDATA%\Tabbit Browser\User Data，兼容旧版 %LOCALAPPDATA%\Tabbit\User Data
 macOS 可执行文件: /Applications/Tabbit.app/Contents/MacOS/Tabbit
 macOS 用户数据目录: ~/Library/Application Support/Tabbit/User Data
 ```
@@ -144,7 +169,7 @@ node src\cli.js doctor
 相关环境变量：
 
 ```text
-TABBIT_ALLOWED_MODELS=Default,GLM-5.3-Flash,MiniMax-M4  模型白名单（设为 * 关闭限制）
+TABBIT_ALLOWED_MODELS=Default,GLM-5.3-Flash,MiniMax-M4,DeepSeek-V4.1-Flash-1214,Kimi-K3.2-Flash  模型白名单（设为 * 关闭限制）
 TABBIT_HEADLESS=1            浏览器无头运行（默认；设为 0 强制显示窗口，窗口会移到屏幕外）
 TABBIT_PROMPT_TARGET_CHARS=20000 提示词压缩目标
 TABBIT_PROMPT_MAX_CHARS=20000    单次发送给 Tabbit 的提示词硬上限（Tabbit 单条消息实测上限约 20500 字符）
@@ -171,6 +196,7 @@ TABBIT_ROUTE_FALLBACK=0      关闭模型兜底链：失败时不切换到其他
 TABBIT_DIRECT_API=1          直接调用 Tabbit 内部 HTTP/SSE 接口（设为 0 回退网页 UI 自动化）
 TABBIT_STRICT_MODELS=0       白名单外模型默认重映射到允许链（设为 1 则直接返回 400）
 TABBIT_COOKIE_TTL_MS=600000  直连 Cookie 缓存时长，过期或 401 时自动从运行态浏览器刷新
+TABBIT_ANTHROPIC_DEFAULT_MODEL=tabbit/priority  Claude 风格模型名（claude-*）在 /v1/messages 上映射到的 Tabbit 模型
 ```
 
 ### 直连通道（推荐）
@@ -179,7 +205,7 @@ TABBIT_COOKIE_TTL_MS=600000  直连 Cookie 缓存时长，过期或 401 时自�
 `/api/v3/chat/rooms`、`/rooms/{id}/runs` 与 `/rooms/{id}/join` SSE 流，不再加载网页、操作 DOM。
 对比网页自动化：延迟更低（约 4–7 秒）、支持增量流式输出、不受 Tabbit 前端改版影响；失败时自动回退 UI 通道。
 
-图片/文件附件仍走 UI 通道的合成粘贴上传（等待 `complete-upload` 完成后发送），并会等待上传完成再提交。
+图片/文件附件走 UI 通道：打开“添加引用内容”菜单后通过隐藏的 `input[type=file]` 注入文件，等待 `complete-upload` 完成后发送。不要合成 `ClipboardEvent` 粘贴——Tabbit Browser 会在脚本构造的粘贴携带 File 时关闭整个标签页/上下文。
 
 ### 长上下文（房间复用）
 

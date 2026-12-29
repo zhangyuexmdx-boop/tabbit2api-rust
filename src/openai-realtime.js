@@ -155,6 +155,7 @@ export function installRealtimeServer(server, options = {}) {
 
       if (event.type === "conversation.item.create") {
         const item = {
+          ...(event.item && typeof event.item === "object" ? event.item : {}),
           id: event.item?.id || randomId("item"),
           object: "realtime.item",
           type: event.item?.type || "message",
@@ -208,13 +209,51 @@ export function installRealtimeServer(server, options = {}) {
         },
       });
 
-      const messages = conversation
-        .filter((item) => item.type === "message")
-        .map((item) => ({
+      const messages = [];
+      for (const item of conversation) {
+        if (item.type === "function_call") {
+          messages.push({
+            role: "assistant",
+            content: null,
+            tool_calls: [
+              {
+                id: item.call_id || randomId("call"),
+                type: "function",
+                function: {
+                  name: item.name || "",
+                  arguments:
+                    typeof item.arguments === "string"
+                      ? item.arguments
+                      : JSON.stringify(item.arguments || {}),
+                },
+              },
+            ],
+          });
+          continue;
+        }
+        if (item.type === "function_call_output") {
+          messages.push({
+            role: "tool",
+            tool_call_id: item.call_id || "",
+            content:
+              typeof item.output === "string"
+                ? item.output
+                : JSON.stringify(item.output ?? ""),
+          });
+          continue;
+        }
+        if (item.type !== "message") {
+          continue;
+        }
+        const content = textFromContent(item.content);
+        if (!cleanText(content)) {
+          continue;
+        }
+        messages.push({
           role: item.role === "assistant" ? "assistant" : "user",
-          content: textFromContent(item.content),
-        }))
-        .filter((message) => cleanText(message.content));
+          content,
+        });
+      }
 
       const normalized = normalizeChatCompletionsRequest({
         model: session.model,
@@ -266,60 +305,122 @@ export function installRealtimeServer(server, options = {}) {
         return;
       }
 
+      const blocks = Array.isArray(sessionResult.contentBlocks)
+        ? sessionResult.contentBlocks
+        : [];
       const text = responseText(sessionResult);
-      sendJson(ws, {
-        type: "response.output_item.added",
-        event_id: randomId("event"),
-        response_id: responseId,
-        output_index: 0,
-        item: {
-          id: outputItemId,
-          object: "realtime.item",
-          type: "message",
-          status: "in_progress",
-          role: "assistant",
-          content: [],
-        },
-      });
+      const toolCalls = blocks.filter((block) => block?.type === "tool_use");
+      const outputItems = [];
+      let outputIndex = 0;
 
-      for (const delta of splitText(text)) {
+      if (text || toolCalls.length === 0) {
         sendJson(ws, {
-          type: "response.text.delta",
+          type: "response.output_item.added",
+          event_id: randomId("event"),
+          response_id: responseId,
+          output_index: outputIndex,
+          item: {
+            id: outputItemId,
+            object: "realtime.item",
+            type: "message",
+            status: "in_progress",
+            role: "assistant",
+            content: [],
+          },
+        });
+        for (const delta of splitText(text)) {
+          sendJson(ws, {
+            type: "response.text.delta",
+            event_id: randomId("event"),
+            response_id: responseId,
+            item_id: outputItemId,
+            output_index: outputIndex,
+            content_index: 0,
+            delta,
+          });
+        }
+        sendJson(ws, {
+          type: "response.text.done",
           event_id: randomId("event"),
           response_id: responseId,
           item_id: outputItemId,
-          output_index: 0,
+          output_index: outputIndex,
           content_index: 0,
-          delta,
+          text,
         });
+        const responseItem = {
+          id: outputItemId,
+          object: "realtime.item",
+          type: "message",
+          status: "completed",
+          role: "assistant",
+          content: [{ type: "text", text }],
+        };
+        conversation.push(responseItem);
+        outputItems.push(responseItem);
+        sendJson(ws, {
+          type: "response.output_item.done",
+          event_id: randomId("event"),
+          response_id: responseId,
+          output_index: outputIndex,
+          item: responseItem,
+        });
+        outputIndex += 1;
       }
 
-      sendJson(ws, {
-        type: "response.text.done",
-        event_id: randomId("event"),
-        response_id: responseId,
-        item_id: outputItemId,
-        output_index: 0,
-        content_index: 0,
-        text,
-      });
+      for (const block of toolCalls) {
+        const callItemId = randomId("item");
+        const argumentsText = JSON.stringify(block.input || {});
+        const callItem = {
+          id: callItemId,
+          object: "realtime.item",
+          type: "function_call",
+          status: "completed",
+          call_id: block.id || randomId("call"),
+          name: block.name,
+          arguments: argumentsText,
+        };
+        sendJson(ws, {
+          type: "response.output_item.added",
+          event_id: randomId("event"),
+          response_id: responseId,
+          output_index: outputIndex,
+          item: {
+            ...callItem,
+            status: "in_progress",
+            arguments: "",
+          },
+        });
+        for (const delta of splitText(argumentsText)) {
+          sendJson(ws, {
+            type: "response.function_call_arguments.delta",
+            event_id: randomId("event"),
+            response_id: responseId,
+            item_id: callItemId,
+            output_index: outputIndex,
+            delta,
+          });
+        }
+        sendJson(ws, {
+          type: "response.function_call_arguments.done",
+          event_id: randomId("event"),
+          response_id: responseId,
+          item_id: callItemId,
+          output_index: outputIndex,
+          arguments: argumentsText,
+        });
+        conversation.push(callItem);
+        outputItems.push(callItem);
+        sendJson(ws, {
+          type: "response.output_item.done",
+          event_id: randomId("event"),
+          response_id: responseId,
+          output_index: outputIndex,
+          item: callItem,
+        });
+        outputIndex += 1;
+      }
 
-      const responseItem = {
-        id: outputItemId,
-        object: "realtime.item",
-        type: "message",
-        status: "completed",
-        role: "assistant",
-        content: [{ type: "text", text }],
-      };
-      conversation.push(responseItem);
-      sendJson(ws, {
-        type: "response.output_item.done",
-        event_id: randomId("event"),
-        response_id: responseId,
-        output_index: 0,
-        item: responseItem,
-      });
       sendJson(ws, {
         type: "response.done",
         event_id: randomId("event"),
@@ -328,7 +429,7 @@ export function installRealtimeServer(server, options = {}) {
           object: "realtime.response",
           status: "completed",
           status_details: null,
-          output: [responseItem],
+          output: outputItems,
           usage: {
             input_tokens: sessionResult.usageEstimate?.input_tokens || 0,
             output_tokens: sessionResult.usageEstimate?.output_tokens || 0,

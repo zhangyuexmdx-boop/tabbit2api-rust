@@ -51,7 +51,7 @@ Claude Code 使用 Anthropic 风格接口：
 ```text
 基础地址: http://127.0.0.1:50124
 API 密钥: sk-tabbit-local
-模型名: tabbit/priority
+模型名: tabbit/priority（或 Claude 风格 claude-*，映射到 TABBIT_ANTHROPIC_DEFAULT_MODEL）
 ```
 
 注意：这里不要带 `/v1`。

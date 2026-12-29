@@ -2199,6 +2199,16 @@ fn response_usage(usage_estimate: &Value) -> Value {
     Value::Object(out)
 }
 
+/// A final Chat Completions message tool call: the wire format has no `index` there (only
+/// streamed deltas carry one).
+fn block_to_tool_call_message(block: &Value) -> Value {
+    let mut out = block_to_tool_call(block, 0);
+    if let Value::Object(object) = &mut out {
+        object.remove("index");
+    }
+    out
+}
+
 /// `blockToToolCall(block, index)`.
 fn block_to_tool_call(block: &Value, index: usize) -> Value {
     let id = js_get(block, "id");
@@ -2296,12 +2306,11 @@ fn message_from_blocks(blocks: &[Value]) -> Result<(Value, String), String> {
     let text = trim_units(&joined);
 
     let mut tool_calls = Vec::new();
-    for (index, block) in blocks
+    for block in blocks
         .iter()
         .filter(|block| value_str_eq(&js_get(block, "type"), "tool_use"))
-        .enumerate()
     {
-        tool_calls.push(block_to_tool_call(block, index));
+        tool_calls.push(block_to_tool_call_message(block));
     }
 
     let has_tool_calls = !tool_calls.is_empty();
@@ -2327,7 +2336,13 @@ pub fn build_chat_completion_response(
     session_result: serde_json::Value,
 ) -> Result<Value, String> {
     let blocks = content_blocks(&session_result)?;
-    let (message, finish_reason) = message_from_blocks(&blocks)?;
+    let (message, mut finish_reason) = message_from_blocks(&blocks)?;
+    if finish_reason == "stop" {
+        let stop = js_get(&session_result, "stopReason");
+        if matches!(stop.as_str(), Some("max_tokens") | Some("length")) {
+            finish_reason = "length".to_string();
+        }
+    }
 
     let id = Value::String(random_id("chatcmpl"));
     let created = js::number((pinned::now_ms() / 1000.0).floor());

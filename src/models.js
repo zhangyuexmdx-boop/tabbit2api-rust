@@ -4,24 +4,63 @@ const __rustAnything_models_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old'
 // @ts-ignore
 if (__rustAnything_models_rs) { resolveAnthropicModelAlias = __rustAnything_models_rs.resolveAnthropicModelAlias; normalizeAnthropicRequestedModel = __rustAnything_models_rs.normalizeAnthropicRequestedModel; mapGatewayModelsToOpenAi = __rustAnything_models_rs.mapGatewayModelsToOpenAi; mapGatewayModelsToAnthropic = __rustAnything_models_rs.mapGatewayModelsToAnthropic; getAnthropicModelById = __rustAnything_models_rs.getAnthropicModelById }
 // <<< rust-anything: models-rs
-const ANTHROPIC_MODEL_ALIASES = [
-  {
-    id: "tabbit/priority",
-    displayName: "Tabbit Priority",
-    gatewayModelId: "tabbit/priority",
-  },
-];
+const PRIORITY_ALIAS = {
+  id: "tabbit/priority",
+  displayName: "Tabbit Priority",
+  gatewayModelId: "tabbit/priority",
+};
+
+const ANTHROPIC_MODEL_ALIASES = [PRIORITY_ALIAS];
 
 const ANTHROPIC_ALIAS_BY_ID = new Map(
   ANTHROPIC_MODEL_ALIASES.map((entry) => [entry.id, entry]),
 );
 
+function cleanModelText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function defaultAnthropicGatewayModel() {
+  const configured = cleanModelText(process.env.TABBIT_ANTHROPIC_DEFAULT_MODEL);
+  if (!configured) {
+    return PRIORITY_ALIAS.gatewayModelId;
+  }
+  return /^tabbit\//i.test(configured)
+    ? `tabbit/${configured.slice("tabbit/".length)}`
+    : `tabbit/${configured}`;
+}
+
 export function resolveAnthropicModelAlias(model) {
-  if (typeof model !== "string") {
+  const trimmed = cleanModelText(model);
+  if (!trimmed) {
     return null;
   }
 
-  return ANTHROPIC_ALIAS_BY_ID.get(model.trim()) || null;
+  const lowered = trimmed.toLowerCase();
+  if (lowered === PRIORITY_ALIAS.id || lowered === "priority") {
+    return ANTHROPIC_ALIAS_BY_ID.get(PRIORITY_ALIAS.id) || PRIORITY_ALIAS;
+  }
+
+  // Any explicit Tabbit model id (`tabbit/Default`, `tabbit/GLM-5.3-Flash`, ...) is valid on
+  // the Anthropic route too, so Claude Code / OpenClaw can pick a concrete model.
+  const tabbitMatch = trimmed.match(/^tabbit\/(.+)$/i);
+  if (tabbitMatch && tabbitMatch[1].trim()) {
+    const suffix = tabbitMatch[1].trim();
+    const id = `tabbit/${suffix}`;
+    return { id, displayName: suffix, gatewayModelId: id };
+  }
+
+  // Claude Code and other Anthropic clients hardcode Claude model names. Map them to the
+  // configured default (priority chain unless TABBIT_ANTHROPIC_DEFAULT_MODEL overrides it).
+  if (/^(?:claude(?:[-_.]|$)|anthropic[./])/i.test(trimmed)) {
+    return {
+      id: trimmed,
+      displayName: trimmed,
+      gatewayModelId: defaultAnthropicGatewayModel(),
+    };
+  }
+
+  return null;
 }
 
 export function normalizeAnthropicRequestedModel(model) {
@@ -59,13 +98,30 @@ export function mapGatewayModelsToOpenAi(models) {
   };
 }
 
-export function mapGatewayModelsToAnthropic(_models) {
+export function mapGatewayModelsToAnthropic(models) {
+  const data = ANTHROPIC_MODEL_ALIASES.map(anthropicModelFromAlias);
+  const seen = new Set(data.map((entry) => entry.id));
+  for (const model of Array.isArray(models) ? models : []) {
+    const id = cleanModelText(model?.id);
+    if (!id || seen.has(id)) {
+      continue;
+    }
+    seen.add(id);
+    data.push({
+      type: "model",
+      id,
+      display_name:
+        cleanModelText(model.tabbit_display_name) ||
+        cleanModelText(model.displayName) ||
+        id,
+      created_at: "2025-01-01T00:00:00Z",
+    });
+  }
   return {
-    data: ANTHROPIC_MODEL_ALIASES.map(anthropicModelFromAlias),
+    data,
     has_more: false,
-    first_id: ANTHROPIC_MODEL_ALIASES[0]?.id || null,
-    last_id:
-      ANTHROPIC_MODEL_ALIASES[ANTHROPIC_MODEL_ALIASES.length - 1]?.id || null,
+    first_id: data[0]?.id || null,
+    last_id: data[data.length - 1]?.id || null,
   };
 }
 

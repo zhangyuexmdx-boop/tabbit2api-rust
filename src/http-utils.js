@@ -22,20 +22,50 @@ function toPlainRequest(req) {
   return { url: req.url, headers: plainHeaders };
 }
 
+const MAX_JSON_BODY_BYTES = Number(
+  process.env.TABBIT_MAX_BODY_BYTES || 64 * 1024 * 1024,
+);
+
 export function readJson(req) {
   return new Promise((resolve, reject) => {
     let body = "";
+    let bytes = 0;
+    let settled = false;
+    const fail = (error) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      reject(error);
+    };
     req.on("data", (chunk) => {
+      if (settled) {
+        return;
+      }
+      bytes += chunk.length;
+      if (bytes > MAX_JSON_BODY_BYTES) {
+        const error = new Error(
+          `Request body exceeds the ${Math.round(MAX_JSON_BODY_BYTES / (1024 * 1024))} MiB limit.`,
+        );
+        error.statusCode = 413;
+        fail(error);
+        req.destroy();
+        return;
+      }
       body += chunk;
     });
     req.on("end", () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
       try {
         resolve(body ? JSON.parse(body) : {});
       } catch (error) {
         reject(error);
       }
     });
-    req.on("error", reject);
+    req.on("error", fail);
   });
 }
 

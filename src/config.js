@@ -50,11 +50,14 @@ export function readWindowsTabbitAppPath({
   }
 }
 
-function windowsApplicationDir({ env, homeDir }) {
+function windowsApplicationDirs({ env, homeDir }) {
   const localAppData =
     cleanPath(env.LOCALAPPDATA) ||
     path.win32.join(homeDir, "AppData", "Local");
-  return path.win32.join(localAppData, "Tabbit", "Application");
+  return [
+    path.win32.join(localAppData, "Tabbit Browser", "Application"),
+    path.win32.join(localAppData, "Tabbit", "Application"),
+  ];
 }
 
 function alternateWindowsExecutable(candidate) {
@@ -99,11 +102,19 @@ export function defaultTabbitExecutable({
   const platformPath = pathForPlatform(platform);
 
   if (platform === "win32") {
-    const applicationDir = windowsApplicationDir({ env, homeDir });
-    const candidates = WINDOWS_TABBIT_EXECUTABLE_NAMES.map((name) =>
-      platformPath.join(applicationDir, name),
+    const candidates = windowsApplicationDirs({ env, homeDir }).flatMap(
+      (applicationDir) =>
+        WINDOWS_TABBIT_EXECUTABLE_NAMES.map((name) =>
+          platformPath.join(applicationDir, name),
+        ),
     );
-    return candidates.find((candidate) => existsSync(candidate)) || candidates[0];
+    return (
+      candidates.find((candidate) => existsSync(candidate)) ||
+      candidates.find((candidate) =>
+        candidate.includes(`${path.win32.sep}Tabbit${path.win32.sep}`),
+      ) ||
+      candidates[0]
+    );
   }
 
   if (platform === "darwin") {
@@ -167,13 +178,21 @@ export function resolveTabbitExecutable({
 
 export function defaultTabbitUserDataDir({
   env = process.env,
+  existsSync = fs.existsSync,
   platform = process.platform,
   homeDir = os.homedir(),
 } = {}) {
   const platformPath = pathForPlatform(platform);
 
   if (platform === "win32") {
-    return platformPath.join(homeDir, "AppData", "Local", "Tabbit", "User Data");
+    const localAppData = platformPath.join(homeDir, "AppData", "Local");
+    const browser = platformPath.join(
+      localAppData,
+      "Tabbit Browser",
+      "User Data",
+    );
+    const legacy = platformPath.join(localAppData, "Tabbit", "User Data");
+    return existsSync(browser) ? browser : legacy;
   }
 
   if (platform === "darwin") {
@@ -238,7 +257,7 @@ export const OPENAI_ASSISTANTS_STATE_PATH =
 export const OUTPUT_DIR =
   process.env.TABBIT_OUTPUT_DIR || path.join(LAB_ROOT, "output", "playwright");
 export const TABBIT_WEB_ORIGIN =
-  process.env.TABBIT_WEB_ORIGIN || "https://web.tabbit.ai";
+  process.env.TABBIT_WEB_ORIGIN || "https://web.tabbit.com";
 export const TABBIT_CHAT_URL = `${TABBIT_WEB_ORIGIN}/chat/new`;
 export const TABBIT_MODELS_URL = `${TABBIT_WEB_ORIGIN}/proxy/v1/model_config/models?a=0`;
 

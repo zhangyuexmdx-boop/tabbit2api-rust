@@ -28,6 +28,7 @@ import {
   classifyAttemptFailure,
   diagnoseLoginState,
   evaluateTabbitPageWithNavigationRetry,
+  normalizeTabbitQuota,
   isTabbitModelUnavailableText,
   putPresignedUpload,
   shouldFallbackToTabbitUi,
@@ -90,6 +91,9 @@ async function startServer(overrides = {}) {
     },
     runGatewaySession: overrides.runGatewaySession,
     assistantsRuntime: overrides.assistantsRuntime,
+    ...(overrides.getTabbitQuota
+      ? { getTabbitQuota: overrides.getTabbitQuota }
+      : {}),
     ...(overrides.getRawModels ? { getRawModels: overrides.getRawModels } : {}),
   });
 
@@ -286,6 +290,66 @@ test("GET /__rust/raw-models serves the raw catalog to the Rust front door", asy
   }
 });
 
+test("GET /v1/quotas is authenticated and returns the normalized Tabbit usage", async () => {
+  const quota = {
+    provider: "tabbit",
+    quota_kind: "subscription_usage",
+    plan: "Pro",
+    usage_percentage: 12.5,
+  };
+  const { server, baseUrl } = await startServer({
+    getTabbitQuota: async () => quota,
+  });
+
+  try {
+    const anonymous = await requestJson(`${baseUrl}/v1/quotas`);
+    assert.equal(anonymous.response.status, 401);
+    assert.equal(anonymous.body.error.type, "authentication_error");
+
+    const authorized = await requestJson(`${baseUrl}/v1/quotas`, {
+      headers: { Authorization: "Bearer test-key" },
+    });
+    assert.equal(authorized.response.status, 200);
+    assert.deepEqual(authorized.body, quota);
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test("Tabbit quota normalization exposes subscription usage without account identifiers", () => {
+  const quota = normalizeTabbitQuota(
+    {
+      user_id: "private-user-id",
+      member_level: "pro",
+      usage_percentage: "12.5%",
+      remaining_reset_hours: "3.5",
+      remaining_reset_minutes: 210,
+      current_cycle_start: "2026.12.18",
+      current_cycle_end: "2026.12.25",
+      is_subscription: true,
+      is_cancel_subscription: false,
+      unused_reset_coupon_count: 1,
+      membership_plan_details: [
+        {
+          plan_display_name: "Pro",
+          plan_level: "pro",
+          status: "active",
+        },
+      ],
+    },
+    "2026-12-19T00:00:00.000Z",
+  );
+
+  assert.equal(quota.provider, "tabbit");
+  assert.equal(quota.quota_kind, "subscription_usage");
+  assert.equal(quota.plan, "Pro");
+  assert.equal(quota.usage_percentage, 12.5);
+  assert.equal(quota.remaining_reset_minutes, 210);
+  assert.equal(quota.official, false);
+  assert.equal(quota.fetched_at, "2026-12-19T00:00:00.000Z");
+  assert.equal(Object.hasOwn(quota, "user_id"), false);
+});
+
 test("GET /health exposes bridge diagnostics without initializing Tabbit", async () => {
   const server = createGatewayServer({ apiKey: "test-key" });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -363,10 +427,35 @@ test("GET /v1/models/{id} returns Anthropic model details", async () => {
   }
 });
 
-test("Anthropic routes reject removed Claude-style model aliases", async () => {
+test("Anthropic routes accept Claude-style and tabbit model aliases", async () => {
   const { server, baseUrl } = await startServer();
   try {
-    const { response, body } = await requestJson(`${baseUrl}/v1/messages`, {
+    for (const model of [
+      "claude-sonnet-4-20250514",
+      "claude-opus-4-5-20251101",
+      "tabbit/Default",
+      "tabbit/priority",
+    ]) {
+      const { response, body } = await requestJson(`${baseUrl}/v1/messages`, {
+        method: "POST",
+        headers: {
+          "x-api-key": "test-key",
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 64,
+          messages: [{ role: "user", content: "hello" }],
+        }),
+      });
+
+      assert.equal(response.status, 200, model);
+      assert.equal(body.type, "message", model);
+      assert.equal(body.role, "assistant", model);
+    }
+
+    const unknown = await requestJson(`${baseUrl}/v1/messages`, {
       method: "POST",
       headers: {
         "x-api-key": "test-key",
@@ -374,14 +463,13 @@ test("Anthropic routes reject removed Claude-style model aliases", async () => {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
+        model: "not-a-model",
+        max_tokens: 64,
         messages: [{ role: "user", content: "hello" }],
       }),
     });
-
-    assert.equal(response.status, 400);
-    assert.equal(body.type, "error");
-    assert.equal(body.error.type, "invalid_request_error");
+    assert.equal(unknown.response.status, 400);
+    assert.equal(unknown.body.error.type, "invalid_request_error");
 
     const tokenCount = await requestJson(`${baseUrl}/v1/messages/count_tokens`, {
       method: "POST",
@@ -396,9 +484,8 @@ test("Anthropic routes reject removed Claude-style model aliases", async () => {
       }),
     });
 
-    assert.equal(tokenCount.response.status, 400);
-    assert.equal(tokenCount.body.type, "error");
-    assert.equal(tokenCount.body.error.type, "invalid_request_error");
+    assert.equal(tokenCount.response.status, 200);
+    assert.equal(typeof tokenCount.body.input_tokens, "number");
   } finally {
     await stopServer(server);
   }
@@ -1095,12 +1182,20 @@ test("Tabbit page evaluation retries once after a navigation destroys the execut
   assert.equal(result.models[0].display_name, "Default");
 });
 
-test("Tabbit UI fallback is limited to the removed legacy sendMessage module", () => {
+test("Tabbit UI fallback covers missing legacy page-module resolvers", () => {
   assert.equal(
     shouldFallbackToTabbitUi({
       ok: false,
       error: "send_threw",
       detail: "page.evaluate: Error: Unable to find Tabbit sendMessage function.",
+    }),
+    true,
+  );
+  assert.equal(
+    shouldFallbackToTabbitUi({
+      ok: false,
+      error: "send_threw",
+      detail: "page.evaluate: Error: Unable to find Tabbit chat mode constants.",
     }),
     true,
   );

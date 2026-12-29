@@ -25,7 +25,13 @@ fn route_gateway_id(route: &PriorityRoute) -> String {
 
 /// `${TABBIT_ID_PREFIX}priority` (`src/tabbit-bridge-core.js:3`).
 const PRIORITY_MODEL_ALIAS: &str = concat!("tabbit/", "priority");
-const DEFAULT_ALLOWED_MODELS: [&str; 3] = ["Default", "GLM-5.3-Flash", "MiniMax-M4"];
+const DEFAULT_ALLOWED_MODELS: [&str; 5] = [
+    "Default",
+    "GLM-5.3-Flash",
+    "MiniMax-M4",
+    "DeepSeek-V4.1-Flash-1214",
+    "Kimi-K3.2-Flash",
+];
 
 /// JS `String.prototype.trim`: WhiteSpace and LineTerminator. Rust's `is_whitespace` misses
 /// U+180E and U+FEFF and adds nothing, so the set is spelled out here.

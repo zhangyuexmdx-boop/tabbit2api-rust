@@ -67,15 +67,16 @@ function blockToAnthropic(block) {
   };
 }
 
-function responseUsage(usageEstimate) {
+function responseUsage(usageEstimate = {}) {
+  const server = usageEstimate.server_tool_use || {};
   return {
-    input_tokens: usageEstimate.input_tokens,
-    output_tokens: usageEstimate.output_tokens,
+    input_tokens: usageEstimate.input_tokens || 0,
+    output_tokens: usageEstimate.output_tokens || 0,
     cache_creation_input_tokens: null,
     cache_read_input_tokens: null,
     server_tool_use: {
-      web_search_requests: usageEstimate.server_tool_use.web_search_requests,
-      web_fetch_requests: usageEstimate.server_tool_use.web_fetch_requests,
+      web_search_requests: server.web_search_requests || 0,
+      web_fetch_requests: server.web_fetch_requests || 0,
     },
   };
 }

@@ -109,6 +109,8 @@ test("platform defaults resolve Windows Tabbit and runtime paths", () => {
     "D:\\LocalAppData\\Tabbit\\Application\\Tabbit.exe";
   const browserExecutable =
     "D:\\LocalAppData\\Tabbit\\Application\\Tabbit Browser.exe";
+  const currentBrowserExecutable =
+    "D:\\LocalAppData\\Tabbit Browser\\Application\\Tabbit Browser.exe";
 
   assert.equal(
     defaultTabbitExecutable({ platform: "win32", homeDir, env }),
@@ -137,6 +139,15 @@ test("platform defaults resolve Windows Tabbit and runtime paths", () => {
       platform: "win32",
       homeDir,
       env,
+      existsSync: (candidate) => candidate === currentBrowserExecutable,
+    }),
+    currentBrowserExecutable,
+  );
+  assert.equal(
+    defaultTabbitExecutable({
+      platform: "win32",
+      homeDir,
+      env,
       existsSync: () => false,
     }),
     legacyExecutable,
@@ -144,6 +155,17 @@ test("platform defaults resolve Windows Tabbit and runtime paths", () => {
   assert.equal(
     defaultTabbitUserDataDir({ platform: "win32", homeDir, env }),
     "C:\\Users\\tester\\AppData\\Local\\Tabbit\\User Data",
+  );
+  assert.equal(
+    defaultTabbitUserDataDir({
+      platform: "win32",
+      homeDir,
+      env,
+      existsSync: (candidate) =>
+        candidate ===
+        "C:\\Users\\tester\\AppData\\Local\\Tabbit Browser\\User Data",
+    }),
+    "C:\\Users\\tester\\AppData\\Local\\Tabbit Browser\\User Data",
   );
   assert.equal(
     defaultAppDataRoot({ platform: "win32", homeDir, env }),

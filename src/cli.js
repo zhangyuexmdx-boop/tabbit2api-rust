@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 import {
   HELP_TEXT,
   parseCliArgs,
   readPackageVersion,
 } from "./cli-options.js";
-import { LAB_PROFILE_DIR } from "./config.js";
+import { LAB_PROFILE_DIR, TABBIT_USER_DATA_DIR } from "./config.js";
 import { runDoctor } from "./doctor.js";
 import { startGateway } from "./gateway.js";
 import { runLogin } from "./login.js";
-import { hasLabProfile } from "./profile.js";
+import { hasLabProfile, prepareLabProfile } from "./profile.js";
 import { runProbe } from "./probe.js";
 
 export async function runStart(options, deps = {}) {
@@ -18,12 +20,51 @@ export async function runStart(options, deps = {}) {
   const hasRuntimeProfile = deps.hasLabProfile || hasLabProfile;
   const login = deps.runLogin || runLogin;
   const start = deps.startGateway || startGateway;
+  const sourceUserDataDir = deps.sourceUserDataDir || TABBIT_USER_DATA_DIR;
+  const autoSeedProfile = deps.autoSeedProfile ?? Object.keys(deps).length === 0;
+  const hasRuntime = await hasRuntimeProfile(labProfileDir);
 
-  if (options.refresh || !(await hasRuntimeProfile(labProfileDir))) {
+  if (options.refresh) {
+    await login({
+      refresh: true,
+      waitForLogin: true,
+    });
+  } else if (
+    !hasRuntime &&
+    autoSeedProfile
+  ) {
+    let sourceHasProfile = false;
+    try {
+      await fs.access(path.join(sourceUserDataDir, "Default"));
+      sourceHasProfile = true;
+    } catch {
+      // No installed-browser profile to copy; use the interactive sign-in path.
+    }
+
+    if (sourceHasProfile) {
+      console.log(
+        "Tabbit2API is cloning the existing Tabbit profile into its isolated runtime profile.",
+      );
+      await prepareLabProfile({
+        sourceUserDataDir,
+        labProfileDir,
+      });
+      console.log(`Runtime profile is ready at ${labProfileDir}.`);
+    } else {
+      console.log(`Tabbit2API did not find a runtime profile at ${labProfileDir}.`);
+      console.log("A Tabbit login window will open now, and startup will wait for sign-in.");
+      await login({
+        refresh: false,
+        waitForLogin: true,
+      });
+      console.log(`Runtime profile is ready at ${labProfileDir}.`);
+      console.log(`After startup, verify with http://${options.host}:${options.port}/health or run \`tabbit2api-rust doctor\`.`);
+    }
+  } else if (!hasRuntime) {
     console.log(`Tabbit2API did not find a runtime profile at ${labProfileDir}.`);
     console.log("A Tabbit login window will open now, and startup will wait for sign-in.");
     await login({
-      refresh: options.refresh,
+      refresh: false,
       waitForLogin: true,
     });
     console.log(`Runtime profile is ready at ${labProfileDir}.`);

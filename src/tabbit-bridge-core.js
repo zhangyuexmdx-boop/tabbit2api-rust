@@ -12,6 +12,8 @@ const DEFAULT_ALLOWED_MODELS = [
   "Default",
   "GLM-5.3-Flash",
   "MiniMax-M4",
+  "DeepSeek-V4.1-Flash-1214",
+  "Kimi-K3.2-Flash",
 ];
 
 function allowedModelNames() {
@@ -391,7 +393,20 @@ function policyRouteDescriptor(name, catalogBundle) {
 export function priorityRouteAttempts(catalogBundle) {
   const allowedNames = allowedModelNames();
   if (allowedNames) {
-    return allowedNames.map((name, index) =>
+    // When the live catalog is known, only try whitelisted models that actually exist in it.
+    // Missing entries would otherwise burn an attempt on a guaranteed model_unavailable.
+    const availableNames = catalogBundle.catalogAvailable
+      ? allowedNames.filter((name) => {
+          const gatewayId = toGatewayModelId(name);
+          return (
+            catalogBundle.byId.has(gatewayId) ||
+            catalogBundle.byDisplayName.has(name.toLowerCase()) ||
+            catalogBundle.bySelectedModel.has(name.toLowerCase())
+          );
+        })
+      : [];
+    const names = availableNames.length ? availableNames : allowedNames;
+    return names.map((name, index) =>
       routeAttempt(policyRouteDescriptor(name, catalogBundle), "policy", index + 1),
     );
   }
@@ -495,6 +510,26 @@ export function resolveRoutePlan(requestedModel, catalogBundle) {
     );
 
   if (!exactModel) {
+    // Catalog fetch failed (e.g. a transient Tabbit model-list error). An explicitly allowed
+    // model still goes straight to its selectedModel name instead of failing the whole turn.
+    if (!catalogBundle.catalogAvailable) {
+      const name = requestedModelAlias.slice(TABBIT_ID_PREFIX.length).trim();
+      return {
+        ok: true,
+        kind: "direct",
+        requestedModelAlias,
+        attempts: [
+          {
+            gatewayModelId: requestedModelAlias,
+            displayName: name,
+            selectedModel: name.toLowerCase() === "default" ? "默认" : name,
+            availableInTabbitCatalog: false,
+            priorityGroup: "policy",
+            priorityRank: null,
+          },
+        ],
+      };
+    }
     return {
       ok: false,
       result: {

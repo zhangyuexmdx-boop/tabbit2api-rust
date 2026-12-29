@@ -70,24 +70,36 @@ function normalizeTextBlocks(content) {
 
 function normalizeChatTools(tools) {
   return (Array.isArray(tools) ? tools : [])
-    .filter((tool) => tool?.type === "function" && tool.function?.name)
-    .map((tool) => ({
+    .map((tool) => {
+      const definition =
+        tool?.type === "function" && tool?.function && typeof tool.function === "object"
+          ? tool.function
+          : tool?.type === "function"
+            ? tool
+            : null;
+      return definition;
+    })
+    .filter((definition) => cleanText(definition?.name))
+    .map((definition) => ({
       kind: "client",
-      name: cleanText(tool.function.name),
-      description: cleanText(tool.function.description),
+      name: cleanText(definition.name),
+      description: cleanText(definition.description),
       inputSchema:
-        tool.function.parameters && typeof tool.function.parameters === "object"
-          ? clone(tool.function.parameters)
+        definition.parameters && typeof definition.parameters === "object"
+          ? clone(definition.parameters)
           : {},
     }))
     .filter((tool) => tool.name);
 }
 
 function normalizeToolChoice(toolChoice) {
-  if (toolChoice?.type === "function" && toolChoice.function?.name) {
+  if (
+    toolChoice?.type === "function" &&
+    (toolChoice.function?.name || toolChoice.name)
+  ) {
     return {
       type: "tool",
-      name: cleanText(toolChoice.function.name),
+      name: cleanText(toolChoice.function?.name || toolChoice.name),
     };
   }
 
@@ -162,6 +174,15 @@ function normalizeChatMessages(messages) {
       normalizedMessages.push({
         role,
         content: textBlocks,
+      });
+    } else if (
+      role === "user" &&
+      Array.isArray(message?.content) &&
+      message.content.some(isOpenAiAttachmentPart)
+    ) {
+      normalizedMessages.push({
+        role,
+        content: [{ type: "text", text: "Please analyze the attached file(s)." }],
       });
     }
   }
@@ -239,19 +260,29 @@ function responseUsage(usageEstimate = {}) {
   };
 }
 
-function blockToToolCall(block, index) {
-  return {
+function blockToToolCall(block, index = null) {
+  const call = {
     id: block.id || randomId("call"),
     type: "function",
     function: {
       name: block.name,
       arguments: JSON.stringify(block.input || {}),
     },
-    index,
   };
+  if (Number.isInteger(index)) {
+    call.index = index;
+  }
+  return call;
 }
 
-function messageFromBlocks(blocks) {
+function finishReasonFor(stopReason, hasToolCalls) {
+  if (hasToolCalls) {
+    return "tool_calls";
+  }
+  return stopReason === "max_tokens" || stopReason === "length" ? "length" : "stop";
+}
+
+function messageFromBlocks(blocks, stopReason = "end_turn") {
   const text = blocks
     .filter((block) => block.type === "text" && typeof block.text === "string")
     .map((block) => block.text)
@@ -259,7 +290,7 @@ function messageFromBlocks(blocks) {
     .trim();
   const toolCalls = blocks
     .filter((block) => block.type === "tool_use")
-    .map(blockToToolCall);
+    .map((block) => blockToToolCall(block));
 
   const message = {
     role: "assistant",
@@ -272,12 +303,15 @@ function messageFromBlocks(blocks) {
 
   return {
     message,
-    finishReason: toolCalls.length ? "tool_calls" : "stop",
+    finishReason: finishReasonFor(stopReason, toolCalls.length > 0),
   };
 }
 
 export function buildChatCompletionResponse(normalizedRequest, sessionResult) {
-  const { message, finishReason } = messageFromBlocks(sessionResult.contentBlocks);
+  const { message, finishReason } = messageFromBlocks(
+    sessionResult.contentBlocks,
+    sessionResult.stopReason,
+  );
   return {
     id: randomId("chatcmpl"),
     object: "chat.completion",
@@ -327,7 +361,14 @@ function streamChatCompletionResponseJs(
     .trim();
   const toolCalls = sessionResult.contentBlocks
     .filter((block) => block.type === "tool_use")
-    .map(blockToToolCall);
+    .map((block, index) => blockToToolCall(block, index));
+  const finishReason = finishReasonFor(
+    sessionResult.stopReason,
+    toolCalls.length > 0,
+  );
+  const includeUsage = Boolean(
+    normalizedRequest.rawBody?.stream_options?.include_usage,
+  );
 
   if (!preopened) {
     res.writeHead(200, {
@@ -366,7 +407,7 @@ function streamChatCompletionResponseJs(
     });
     writeSseEvent(res, {
       ...baseChunk,
-      choices: [{ index: 0, delta: {}, logprobs: null, finish_reason: "tool_calls" }],
+      choices: [{ index: 0, delta: {}, logprobs: null, finish_reason: finishReason }],
     });
   } else {
     for (const chunk of splitTextChunks(text)) {
@@ -384,7 +425,15 @@ function streamChatCompletionResponseJs(
     }
     writeSseEvent(res, {
       ...baseChunk,
-      choices: [{ index: 0, delta: {}, logprobs: null, finish_reason: "stop" }],
+      choices: [{ index: 0, delta: {}, logprobs: null, finish_reason: finishReason }],
+    });
+  }
+
+  if (includeUsage) {
+    writeSseEvent(res, {
+      ...baseChunk,
+      choices: [],
+      usage: responseUsage(sessionResult.usageEstimate),
     });
   }
 
@@ -395,7 +444,11 @@ function streamChatCompletionResponseJs(
 // `res` stays in JavaScript: only the plain framing data crosses the napi bridge.
 export function streamChatCompletionResponse(res, normalizedRequest, sessionResult, options = {}) {
   const native = __rustAnything_openai_chat_rs;
-  if (!native || typeof native.buildChatSseFrames !== "function") {
+  if (
+    !native ||
+    typeof native.buildChatSseFrames !== "function" ||
+    normalizedRequest.rawBody?.stream_options?.include_usage
+  ) {
     return streamChatCompletionResponseJs(res, normalizedRequest, sessionResult, options);
   }
   const { preopened = false } = options;

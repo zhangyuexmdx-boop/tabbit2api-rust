@@ -85,11 +85,99 @@ pub async fn handle(_route: &str, _params: HashMap<String, String>, req: Request
 
     match openai_responses_rs::port::build_text_response(
         response_body,
-        Value::String(result_text),
+        Value::String(result_text.clone()),
         model,
     ) {
-        Ok(shaped) => json_response(200, shaped),
+        Ok(mut shaped) => {
+            apply_session_result(&mut shaped, &session, &result_text);
+            json_response(200, shaped)
+        }
         Err(_) => proxy(parts, bytes).await,
+    }
+}
+
+/// Adds function_call output items and the session's real usage to the shaped response. The
+/// text-only shaper drops tool calls, which would break every agent tool loop on `/v1/responses`.
+fn apply_session_result(shaped: &mut Value, session: &Value, result_text: &str) {
+    let blocks = session
+        .get("content_blocks")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut tool_items = Vec::new();
+    for (index, block) in blocks.iter().enumerate() {
+        if block.get("type").and_then(Value::as_str) != Some("tool_use") {
+            continue;
+        }
+        let call_id = block
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let name = block
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let arguments = block
+            .get("input")
+            .cloned()
+            .unwrap_or_else(|| json!({}))
+            .to_string();
+        let item_id = if call_id.is_empty() {
+            format!("fc_{index}")
+        } else {
+            format!("fc_{call_id}")
+        };
+        tool_items.push(json!({
+            "id": item_id,
+            "type": "function_call",
+            "status": "completed",
+            "call_id": call_id,
+            "name": name,
+            "arguments": arguments,
+        }));
+    }
+
+    let mut output = Vec::new();
+    let has_tools = !tool_items.is_empty();
+    if !result_text.is_empty() || !has_tools {
+        let existing = shaped
+            .get("output")
+            .and_then(Value::as_array)
+            .and_then(|items| items.first())
+            .cloned();
+        let message = existing.unwrap_or_else(|| {
+            json!({
+                "id": "msg_tabbit",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [{
+                    "type": "output_text",
+                    "text": result_text,
+                    "annotations": [],
+                }],
+            })
+        });
+        output.push(message);
+    }
+    output.extend(tool_items);
+
+    let usage = session
+        .get("usage_estimate")
+        .cloned()
+        .unwrap_or(Value::Null);
+    if let Value::Object(map) = shaped {
+        map.insert("output".to_string(), Value::Array(output));
+        map.insert(
+            "usage".to_string(),
+            json!({
+                "input_tokens": usage.get("input_tokens").and_then(Value::as_u64).unwrap_or(0),
+                "output_tokens": usage.get("output_tokens").and_then(Value::as_u64).unwrap_or(0),
+                "total_tokens": usage.get("total_tokens").and_then(Value::as_u64).unwrap_or(0),
+            }),
+        );
     }
 }
 

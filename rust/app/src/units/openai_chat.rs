@@ -56,7 +56,12 @@ pub async fn handle(_route: &str, _params: HashMap<String, String>, req: Request
                     .filter(|model| !model.is_empty())
                     .unwrap_or("tabbit/priority")
                     .to_string();
-                return stream_chat(headers, bytes.clone(), public_model).await;
+                let include_usage = truthy(read(
+                    read(&request_body, "stream_options"),
+                    "include_usage",
+                ));
+                return stream_chat(headers, bytes.clone(), public_model, include_usage)
+                    .await;
             }
         }
         return proxy(parts, bytes).await;
@@ -198,7 +203,12 @@ fn stream_error_payload(session: &Value) -> Value {
 
 /// Shapes chat-completions SSE around the original's finished session, so one forwarding layer
 /// (the original's own SSE writer) is gone for every text request.
-async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -> Response {
+async fn stream_chat(
+    headers: HeaderMap,
+    bytes: Vec<u8>,
+    public_model: String,
+    include_usage: bool,
+) -> Response {
     let (tx, rx) = mpsc::channel::<Result<Bytes, Infallible>>(16);
     tokio::spawn(async move {
         let id = format!("chatcmpl_{}", unix_millis());
@@ -223,6 +233,7 @@ async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -
         ping.tick().await;
         let session = tokio::select! {
             result = session(&headers, &bytes) => Some(result),
+            _ = tx.closed() => None,
             _ = async {
                 loop {
                     ping.tick().await;
@@ -293,8 +304,10 @@ async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -
         let tool_calls: Vec<Value> = blocks
             .iter()
             .filter(|block| block.get("type").and_then(Value::as_str) == Some("tool_use"))
-            .map(|block| {
+            .enumerate()
+            .map(|(index, block)| {
                 json!({
+                    "index": index,
                     "id": block.get("id").and_then(Value::as_str).unwrap_or(""),
                     "type": "function",
                     "function": {
@@ -308,6 +321,27 @@ async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -
                 })
             })
             .collect();
+        let stop_reason = read(&session, "stopReason")
+            .as_str()
+            .unwrap_or("end_turn");
+        let finish_reason = if !tool_calls.is_empty() {
+            "tool_calls"
+        } else if stop_reason == "max_tokens" || stop_reason == "length" {
+            "length"
+        } else {
+            "stop"
+        };
+        let usage = json!({
+            "prompt_tokens": read(read(&session, "usageEstimate"), "input_tokens")
+                .as_u64()
+                .unwrap_or(0),
+            "completion_tokens": read(read(&session, "usageEstimate"), "output_tokens")
+                .as_u64()
+                .unwrap_or(0),
+            "total_tokens": read(read(&session, "usageEstimate"), "total_tokens")
+                .as_u64()
+                .unwrap_or(0),
+        });
 
         let base = json!({
             "id": id,
@@ -323,12 +357,20 @@ async fn stream_chat(headers: HeaderMap, bytes: Vec<u8>, public_model: String) -
                     return;
                 }
             }
-            let _ = send_chunk(&tx, &base, json!({}), json!("stop")).await;
+            let _ = send_chunk(&tx, &base, json!({}), json!(finish_reason)).await;
         } else {
             if !send_chunk(&tx, &base, json!({"tool_calls": tool_calls}), Value::Null).await {
                 return;
             }
-            let _ = send_chunk(&tx, &base, json!({}), json!("tool_calls")).await;
+            let _ = send_chunk(&tx, &base, json!({}), json!(finish_reason)).await;
+        }
+        if include_usage {
+            let mut usage_chunk = base.clone();
+            if let Value::Object(map) = &mut usage_chunk {
+                map.insert("choices".to_string(), Value::Array(Vec::new()));
+                map.insert("usage".to_string(), usage);
+            }
+            let _ = tx.send(Ok(sse_json(usage_chunk))).await;
         }
         let _ = tx.send(Ok(Bytes::from_static(STREAM_DONE))).await;
     });

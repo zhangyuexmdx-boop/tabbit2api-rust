@@ -4,6 +4,7 @@ import {
   getBridgeStats,
   getGatewayModelCatalog,
   getTabbitModels,
+  getTabbitQuota,
   sendPromptToTabbit,
 } from "./tabbit-web-bridge.js";
 import {
@@ -40,7 +41,8 @@ import {
 import { executeServerToolUse, normalizeServerToolDefinition } from "./server-tools.js";
 import { validateGatewayConfig } from "./config-validation.js";
 import {
-  buildTextResponse,
+  buildResponseFromBlocks,
+  createTextResponseStream,
   streamTextResponse,
 } from "./openai-responses.js";
 import {
@@ -200,6 +202,10 @@ async function handleStats(res, deps) {
   });
 }
 
+async function handleQuota(res, deps) {
+  writeJson(res, 200, await deps.getTabbitQuota());
+}
+
 async function handleDebug(res, deps) {
   const health = await deps.getBridgeHealth();
   writeJson(res, 200, {
@@ -356,18 +362,16 @@ async function handleOpenAiResponses(req, res, deps) {
     }
 
     if (!sessionResult.ok) {
-      safeWrite(res, "event: error\n");
-      safeWrite(
+      const stream = createTextResponseStream(
         res,
-        `data: ${JSON.stringify({
-          type: "error",
-          error: {
-            message: sessionResult.detail || "Tabbit bridge request failed.",
-            type: openAiErrorTypeForResult(sessionResult),
-          },
-        })}\n\n`,
+        body,
+        body.model || "tabbit/priority",
+        { preopened: true },
       );
-      safeEnd(res);
+      stream.fail(
+        sessionResult.detail || "Tabbit bridge request failed.",
+        openAiErrorTypeForResult(sessionResult),
+      );
       return;
     }
 
@@ -390,7 +394,11 @@ async function handleOpenAiResponses(req, res, deps) {
       responseBody,
       resultText,
       sessionResult.selectedModel || body.model || "tabbit/priority",
-      { preopened: true },
+      {
+        preopened: true,
+        blocks: sessionResult.contentBlocks,
+        usage: sessionResult.usageEstimate,
+      },
     );
     return;
   }
@@ -429,10 +437,11 @@ async function handleOpenAiResponses(req, res, deps) {
   writeJson(
     res,
     200,
-    buildTextResponse(
+    buildResponseFromBlocks(
       responseBody,
-      resultText,
+      sessionResult.contentBlocks,
       sessionResult.selectedModel || body.model || "tabbit/priority",
+      sessionResult.usageEstimate,
     ),
   );
 }
@@ -921,6 +930,7 @@ export function createGatewayApp(overrides = {}) {
     getBridgeHealth,
     getGatewayModelCatalog,
     getRawModels: getTabbitModels,
+    getTabbitQuota,
     sendPromptToTabbit,
     executeServerToolUse,
     assistantsRuntime: createAssistantsRuntime(),
@@ -1110,6 +1120,8 @@ export function createGatewayApp(overrides = {}) {
           attempted_models: sessionResult.attemptedModels ?? null,
           selected_model: sessionResult.selectedModel ?? null,
           fallback_happened: Boolean(sessionResult.fallbackHappened),
+          stop_reason: sessionResult.stopReason ?? null,
+          usage_estimate: sessionResult.usageEstimate ?? null,
           aborted: signal.aborted,
         });
         return;
@@ -1122,6 +1134,16 @@ export function createGatewayApp(overrides = {}) {
         }
 
         await handleModels(req, res, deps);
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/v1/quotas") {
+        if (!isAuthorized(req, apiKey)) {
+          writeAuthenticationError(res, "openai");
+          return;
+        }
+
+        await handleQuota(res, deps);
         return;
       }
 
@@ -1194,12 +1216,24 @@ export function createGatewayApp(overrides = {}) {
         return;
       }
 
+      const status =
+        error instanceof SyntaxError
+          ? 400
+          : Number.isInteger(error?.statusCode)
+            ? error.statusCode
+            : 500;
+      const kind =
+        status === 400
+          ? "invalid_request_error"
+          : status === 413
+            ? "invalid_request_error"
+            : "api_error";
       if (isAnthropicRequest(req)) {
-        writeAnthropicError(res, 400, message, "invalid_request_error");
+        writeAnthropicError(res, status, message, kind);
         return;
       }
 
-      writeOpenAiError(res, 400, message, "invalid_request_error");
+      writeOpenAiError(res, status, message, kind);
     }
   };
 }

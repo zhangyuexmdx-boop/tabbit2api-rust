@@ -3,7 +3,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $env:TABBIT_EXECUTABLE = Join-Path $env:LOCALAPPDATA "Tabbit Browser\Application\Tabbit Browser.exe"
 $env:TABBIT_USER_DATA_DIR = Join-Path $env:LOCALAPPDATA "Tabbit Browser\User Data"
 $env:TABBIT_WEB_ORIGIN = "https://web.tabbit.com"
-$env:TABBIT_ALLOWED_MODELS = "Default,GLM-5.3-Flash,MiniMax-M4"
+$env:TABBIT_ALLOWED_MODELS = "Default,GLM-5.3-Flash,MiniMax-M4,DeepSeek-V4.1-Flash-1214,Kimi-K3.2-Flash"
 $env:TABBIT_LEAN_PROMPT = "0"
 $env:TABBIT_PROMPT_TARGET_CHARS = "20000"
 $env:TABBIT_PROMPT_MAX_CHARS = "20000"
@@ -41,7 +41,10 @@ Set-Location $root
 # Node gateway used, so room reuse persists across restarts instead of being wiped.
 $env:TABBIT_STATE_DIR = Join-Path $env:LOCALAPPDATA "tabbit2api"
 $env:PORT = "50124"
-$exe = Join-Path $root "rust\app\target\release\tabbit2api-rust.exe"
+$exe = Join-Path $root "bin\tabbit2api-rust.exe"
+if (-not (Test-Path -LiteralPath $exe)) {
+  $exe = Join-Path $root "rust\app\target\release\tabbit2api-rust.exe"
+}
 Start-Process -FilePath $exe `
   -WorkingDirectory $root `
   -WindowStyle Hidden `

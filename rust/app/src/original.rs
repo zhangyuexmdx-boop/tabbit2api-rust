@@ -467,10 +467,12 @@ fn answers_by_original(raw: &str) -> bool {
         || path.starts_with("/__rust/")
         || path == "/v1/models"
         || path.starts_with("/v1/models/")
+        || path == "/v1/quotas"
         || path == "/v1/messages"
         || path == "/v1/messages/count_tokens"
         || path == "/v1/responses"
         || path == "/v1/chat/completions"
+        || path == "/v1/realtime"
         || path == "/v1/assistants"
         || path.starts_with("/v1/assistants/")
         || path == "/v1/threads"
@@ -487,12 +489,137 @@ fn not_found() -> Response {
         .into_response()
 }
 
+/// Tunnels a WebSocket upgrade (`/v1/realtime`) to the original. reqwest cannot forward an
+/// upgrade, so the handshake is replayed over a raw TCP stream and the two sockets are then
+/// piped together.
+async fn proxy_websocket(original: Original, req: Request) -> Response {
+    use axum::http::{HeaderName, HeaderValue};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let Some(on_upgrade) = req.extensions().get::<hyper::upgrade::OnUpgrade>().cloned() else {
+        return (
+            StatusCode::BAD_GATEWAY,
+            "front door: websocket upgrade is unavailable",
+        )
+            .into_response();
+    };
+    let (parts, _body) = req.into_parts();
+    let target = parts
+        .uri
+        .path_and_query()
+        .map_or("/", |p| p.as_str())
+        .to_string();
+    let base = original.base();
+    let Some(addr) = base.strip_prefix("http://") else {
+        return (StatusCode::BAD_GATEWAY, "front door: invalid original address")
+            .into_response();
+    };
+    let Ok(mut upstream) = tokio::net::TcpStream::connect(addr).await else {
+        return (StatusCode::BAD_GATEWAY, "front door: original is unreachable")
+            .into_response();
+    };
+    let mut handshake = format!("{} {} HTTP/1.1\r\n", parts.method, target);
+    for (name, value) in &parts.headers {
+        if name == header::CONTENT_LENGTH {
+            continue;
+        }
+        if let Ok(text) = value.to_str() {
+            handshake.push_str(&format!("{}: {}\r\n", name.as_str(), text));
+        }
+    }
+    handshake.push_str("\r\n");
+    if upstream.write_all(handshake.as_bytes()).await.is_err() {
+        return (StatusCode::BAD_GATEWAY, "front door: websocket handshake failed")
+            .into_response();
+    }
+
+    let mut buffer = Vec::new();
+    let mut chunk = [0u8; 2048];
+    let split = loop {
+        match upstream.read(&mut chunk).await {
+            Ok(0) => break None,
+            Ok(n) => {
+                buffer.extend_from_slice(&chunk[..n]);
+                if let Some(index) = buffer
+                    .windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                {
+                    break Some(index + 4);
+                }
+                if buffer.len() > 64 * 1024 {
+                    break None;
+                }
+            }
+            Err(_) => break None,
+        }
+    };
+    let Some(split) = split else {
+        return (StatusCode::BAD_GATEWAY, "front door: original did not answer the upgrade")
+            .into_response();
+    };
+    let head = String::from_utf8_lossy(&buffer[..split]).to_string();
+    let mut lines = head.split("\r\n");
+    let status_line = lines.next().unwrap_or("");
+    let status = status_line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|code| code.parse::<u16>().ok())
+        .and_then(|code| StatusCode::from_u16(code).ok())
+        .unwrap_or(StatusCode::BAD_GATEWAY);
+    let leftover = buffer[split..].to_vec();
+
+    if status != StatusCode::SWITCHING_PROTOCOLS {
+        let body = String::from_utf8_lossy(&buffer[..]).to_string();
+        return (status, body).into_response();
+    }
+
+    let mut response = Response::builder().status(StatusCode::SWITCHING_PROTOCOLS);
+    for line in lines {
+        let Some((name, value)) = line.split_once(':') else {
+            continue;
+        };
+        let Ok(name) = HeaderName::from_bytes(name.trim().as_bytes()) else {
+            continue;
+        };
+        let Ok(value) = HeaderValue::from_str(value.trim()) else {
+            continue;
+        };
+        if name == header::CONTENT_LENGTH || name == header::TRANSFER_ENCODING {
+            continue;
+        }
+        response = response.header(name, value);
+    }
+    let response = response
+        .body(Body::empty())
+        .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response());
+
+    tokio::spawn(async move {
+        let Ok(upgraded) = on_upgrade.await else {
+            return;
+        };
+        let mut client = hyper_util::rt::TokioIo::new(upgraded);
+        if !leftover.is_empty() && client.write_all(&leftover).await.is_err() {
+            return;
+        }
+        let _ = tokio::io::copy_bidirectional(&mut client, &mut upstream).await;
+    });
+    response
+}
+
 pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
     // `normalizedPathname` (`src/http-utils.js:52`) collapses a leading `/v1/v1/`, then the
     // route table in `src/gateway-app.js` answers a fixed set; every other path is its plain
     // `{"error":"not_found"}` 404. Answering it here saves a round trip to the original.
     if !answers_by_original(req.uri().path()) {
         return not_found();
+    }
+    if req
+        .headers()
+        .get(header::UPGRADE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.eq_ignore_ascii_case("websocket"))
+    {
+        return proxy_websocket(original, req).await;
     }
     let (parts, body) = req.into_parts();
     let target = parts

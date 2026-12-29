@@ -139,9 +139,13 @@ function userMessageToChat(message) {
     };
   }
 
+  const toolCalls = Array.isArray(message.metadata?.tool_calls)
+    ? clone(message.metadata.tool_calls)
+    : null;
   return {
     role: message.role === "assistant" ? "assistant" : "user",
     content: textFromContent(message.content),
+    ...(toolCalls?.length ? { tool_calls: toolCalls } : {}),
   };
 }
 
@@ -394,7 +398,12 @@ export function createAssistantsRuntime(options = {}) {
       .filter((message) => message.thread_id === run.thread_id)
       .sort((a, b) => a.created_at - b.created_at)
       .map(userMessageToChat)
-      .filter((message) => cleanText(message.content));
+      .filter(
+        (message) =>
+          message.role === "tool" ||
+          cleanText(message.content) ||
+          (Array.isArray(message.tool_calls) && message.tool_calls.length > 0),
+      );
 
     return normalizeChatCompletionsRequest({
       model: run.model || assistant?.model || "tabbit/priority",
@@ -447,6 +456,12 @@ export function createAssistantsRuntime(options = {}) {
 
     const requiredAction = contentBlocksToRequiredAction(run.id, sessionResult.contentBlocks);
     if (requiredAction) {
+      // Persist the assistant tool_calls message so submit_tool_outputs can replay the loop.
+      const toolMessage = assistantMessageForRun(run.thread_id, run.id, "", {
+        assistant_id: run.assistant_id,
+        tool_calls: requiredAction.submit_tool_outputs.tool_calls,
+      });
+      data.messages[toolMessage.id] = toolMessage;
       run.status = "requires_action";
       run.required_action = requiredAction;
       run.expires_at = now() + 600;

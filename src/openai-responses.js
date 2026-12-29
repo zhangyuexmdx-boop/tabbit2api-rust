@@ -7,7 +7,11 @@ if (__rustAnything_openai_responses_rs) { extractPrompt = __rustAnything_openai_
 import crypto from "node:crypto";
 import { safeWrite, safeEnd } from "./http-utils.js";
 
-function createTextItem(text, itemId = `msg_${crypto.randomUUID().replaceAll("-", "")}`) {
+function randomId(prefix) {
+  return `${prefix}_${crypto.randomUUID().replaceAll("-", "")}`;
+}
+
+function createTextItem(text, itemId = randomId("msg")) {
   return {
     id: itemId,
     type: "message",
@@ -20,6 +24,28 @@ function createTextItem(text, itemId = `msg_${crypto.randomUUID().replaceAll("-"
         annotations: [],
       },
     ],
+  };
+}
+
+function createFunctionCallItem(block, itemId = randomId("fc")) {
+  return {
+    id: itemId,
+    type: "function_call",
+    status: "completed",
+    call_id: block.id || randomId("call"),
+    name: block.name,
+    arguments: JSON.stringify(block.input || {}),
+  };
+}
+
+function responseUsage(usageEstimate) {
+  const input = Number(usageEstimate?.input_tokens) || 0;
+  const output = Number(usageEstimate?.output_tokens) || 0;
+  const total = Number(usageEstimate?.total_tokens);
+  return {
+    input_tokens: input,
+    output_tokens: output,
+    total_tokens: Number.isFinite(total) ? total : input + output,
   };
 }
 
@@ -77,19 +103,19 @@ export function extractPrompt(body) {
   return "";
 }
 
-function baseResponse(body, model, output) {
+function baseResponse(body, model, output, usage, status = "completed", error = null) {
   return {
-    id: `resp_${crypto.randomUUID().replaceAll("-", "")}`,
+    id: randomId("resp"),
     object: "response",
     created_at: Math.floor(Date.now() / 1000),
-    status: "completed",
-    error: null,
+    status,
+    error,
     incomplete_details: null,
     instructions: body?.instructions ?? null,
     max_output_tokens: body?.max_output_tokens ?? null,
     model,
     output,
-    parallel_tool_calls: true,
+    parallel_tool_calls: body?.parallel_tool_calls ?? true,
     previous_response_id: body?.previous_response_id ?? null,
     reasoning: {
       effort: body?.reasoning?.effort ?? null,
@@ -102,18 +128,46 @@ function baseResponse(body, model, output) {
     tools: body?.tools ?? [],
     top_p: body?.top_p ?? 1,
     truncation: body?.truncation ?? "disabled",
-    usage: {
-      input_tokens: 1,
-      output_tokens: 1,
-      total_tokens: 2,
-    },
+    usage,
     user: body?.user ?? null,
     metadata: body?.metadata ?? {},
   };
 }
 
-export function buildTextResponse(body, text, model) {
-  return baseResponse(body, model, [createTextItem(text)]);
+function blocksToOutput(blocks) {
+  const list = Array.isArray(blocks) ? blocks : [];
+  const text = list
+    .filter((block) => block?.type === "text" && typeof block.text === "string")
+    .map((block) => block.text)
+    .join("\n\n")
+    .trim();
+  const toolCalls = list.filter((block) => block?.type === "tool_use");
+  const output = [];
+  if (text || toolCalls.length === 0) {
+    output.push(createTextItem(text));
+  }
+  for (const block of toolCalls) {
+    output.push(createFunctionCallItem(block));
+  }
+  return output;
+}
+
+export function buildResponseFromBlocks(body, blocks, model, usageEstimate) {
+  return baseResponse(
+    body,
+    model,
+    blocksToOutput(blocks),
+    responseUsage(usageEstimate),
+  );
+}
+
+export function buildTextResponse(body, text, model, usageEstimate) {
+  return buildResponseFromBlocks(
+    body,
+    [{ type: "text", text }],
+    model,
+    usageEstimate,
+  );
 }
 
 function writeSseEvent(res, event, data, sequenceNumber) {
@@ -137,10 +191,8 @@ function splitTextChunks(text) {
 
 export function createTextResponseStream(res, body, model, options = {}) {
   const { preopened = false } = options;
-  const itemId = `msg_${crypto.randomUUID().replaceAll("-", "")}`;
-  const response = baseResponse(body, model, []);
+  const response = baseResponse(body, model, [], responseUsage(options.usage));
   let started = false;
-  let emittedText = "";
   let ended = false;
   let sequenceNumber = 0;
 
@@ -180,101 +232,174 @@ export function createTextResponseStream(res, body, model, options = {}) {
       { response: pendingResponse },
       nextSequenceNumber(),
     );
-    writeSseEvent(res, "response.output_item.added", {
-      response_id: response.id,
-      output_index: 0,
-      item: {
-        id: itemId,
-        type: "message",
-        role: "assistant",
-        status: "in_progress",
-        content: [],
-      },
-    }, nextSequenceNumber());
-    writeSseEvent(res, "response.content_part.added", {
-      response_id: response.id,
-      output_index: 0,
-      item_id: itemId,
-      content_index: 0,
-      part: {
-        type: "output_text",
-        text: "",
-        annotations: [],
-      },
-    }, nextSequenceNumber());
-
     started = true;
   }
 
-  function append(delta) {
-    if (!delta || ended) {
-      return;
+  function emitTextItem(item, outputIndex) {
+    const text = item.content?.[0]?.text || "";
+    writeSseEvent(
+      res,
+      "response.output_item.added",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item: {
+          id: item.id,
+          type: "message",
+          role: "assistant",
+          status: "in_progress",
+          content: [],
+        },
+      },
+      nextSequenceNumber(),
+    );
+    writeSseEvent(
+      res,
+      "response.content_part.added",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item_id: item.id,
+        content_index: 0,
+        part: { type: "output_text", text: "", annotations: [] },
+      },
+      nextSequenceNumber(),
+    );
+    for (const chunk of splitTextChunks(text)) {
+      writeSseEvent(
+        res,
+        "response.output_text.delta",
+        {
+          response_id: response.id,
+          output_index: outputIndex,
+          item_id: item.id,
+          content_index: 0,
+          delta: chunk,
+          logprobs: [],
+        },
+        nextSequenceNumber(),
+      );
     }
-
-    ensureStarted();
-    emittedText += delta;
-    writeSseEvent(res, "response.output_text.delta", {
-      response_id: response.id,
-      output_index: 0,
-      item_id: itemId,
-      content_index: 0,
-      delta,
-      logprobs: [],
-    }, nextSequenceNumber());
+    writeSseEvent(
+      res,
+      "response.output_text.done",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item_id: item.id,
+        content_index: 0,
+        text,
+        logprobs: [],
+      },
+      nextSequenceNumber(),
+    );
+    writeSseEvent(
+      res,
+      "response.content_part.done",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item_id: item.id,
+        content_index: 0,
+        part: item.content[0],
+      },
+      nextSequenceNumber(),
+    );
+    writeSseEvent(
+      res,
+      "response.output_item.done",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item,
+      },
+      nextSequenceNumber(),
+    );
   }
 
-  function appendMissingText(finalText) {
-    if (
-      !finalText ||
-      finalText === emittedText ||
-      !finalText.startsWith(emittedText)
-    ) {
-      return;
+  function emitFunctionCallItem(item, outputIndex) {
+    writeSseEvent(
+      res,
+      "response.output_item.added",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item: {
+          id: item.id,
+          type: "function_call",
+          status: "in_progress",
+          call_id: item.call_id,
+          name: item.name,
+          arguments: "",
+        },
+      },
+      nextSequenceNumber(),
+    );
+    for (const chunk of splitTextChunks(item.arguments)) {
+      writeSseEvent(
+        res,
+        "response.function_call_arguments.delta",
+        {
+          response_id: response.id,
+          output_index: outputIndex,
+          item_id: item.id,
+          delta: chunk,
+        },
+        nextSequenceNumber(),
+      );
     }
-
-    for (const chunk of splitTextChunks(finalText.slice(emittedText.length))) {
-      append(chunk);
-    }
+    writeSseEvent(
+      res,
+      "response.function_call_arguments.done",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item_id: item.id,
+        arguments: item.arguments,
+      },
+      nextSequenceNumber(),
+    );
+    writeSseEvent(
+      res,
+      "response.output_item.done",
+      {
+        response_id: response.id,
+        output_index: outputIndex,
+        item,
+      },
+      nextSequenceNumber(),
+    );
   }
 
-  function complete(finalText = emittedText) {
+  function complete(finalText = "", completion = {}) {
     if (ended) {
       return;
     }
 
     ensureStarted();
-    appendMissingText(finalText);
+    const blocks =
+      Array.isArray(completion.blocks) && completion.blocks.length
+        ? completion.blocks
+        : [{ type: "text", text: finalText }];
+    const items = blocksToOutput(blocks);
+    const usage = responseUsage(completion.usage ?? options.usage);
+    const output = [];
 
-    if (!finalText.startsWith(emittedText)) {
-      emittedText = finalText;
-    }
+    items.forEach((item, outputIndex) => {
+      if (item.type === "function_call") {
+        emitFunctionCallItem(item, outputIndex);
+      } else {
+        emitTextItem(item, outputIndex);
+      }
+      output.push(item);
+    });
 
-    const item = createTextItem(emittedText, itemId);
     const completedResponse = {
       ...response,
-      output: [item],
+      status: "completed",
+      output,
+      usage,
     };
-
-    writeSseEvent(res, "response.output_text.done", {
-      response_id: response.id,
-      output_index: 0,
-      item_id: itemId,
-      content_index: 0,
-      text: emittedText,
-      logprobs: [],
-    }, nextSequenceNumber());
-    writeSseEvent(res, "response.content_part.done", {
-      response_id: response.id,
-      output_index: 0,
-      item_id: itemId,
-      content_index: 0,
-      part: item.content[0],
-    }, nextSequenceNumber());
-    writeSseEvent(res, "response.output_item.done", {
-      response_id: response.id,
-      output_index: 0,
-      item,
-    }, nextSequenceNumber());
     writeSseEvent(
       res,
       "response.completed",
@@ -285,7 +410,7 @@ export function createTextResponseStream(res, body, model, options = {}) {
     safeEnd(res);
   }
 
-  function fail(message) {
+  function fail(message, errorType = "api_error") {
     if (ended) {
       return;
     }
@@ -296,7 +421,7 @@ export function createTextResponseStream(res, body, model, options = {}) {
       status: "failed",
       error: {
         message,
-        type: "api_error",
+        type: errorType,
       },
     };
     writeSseEvent(
@@ -310,19 +435,29 @@ export function createTextResponseStream(res, body, model, options = {}) {
   }
 
   return {
-    append,
     complete,
     fail,
     hasStarted() {
       return started;
-    },
-    getEmittedText() {
-      return emittedText;
     },
   };
 }
 
 export async function streamTextResponse(res, body, text, model, options = {}) {
   const stream = createTextResponseStream(res, body, model, options);
-  stream.complete(text);
+  stream.complete(text, {
+    blocks: options.blocks,
+    usage: options.usage,
+  });
+}
+
+export function streamResponsesResponse(res, body, sessionResult, model, options = {}) {
+  const stream = createTextResponseStream(res, body, model, {
+    ...options,
+    usage: sessionResult?.usageEstimate,
+  });
+  const blocks = Array.isArray(sessionResult?.contentBlocks)
+    ? sessionResult.contentBlocks
+    : [{ type: "text", text: "" }];
+  stream.complete("", { blocks, usage: sessionResult?.usageEstimate });
 }

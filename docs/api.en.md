@@ -33,6 +33,7 @@ tabbit/priority
 | `GET /health` | Local health check |
 | `GET /v1/models` | OpenAI / Anthropic model list |
 | `GET /v1/models/{model_id}` | Single model details |
+| `GET /v1/quotas` | Current Tabbit subscription-cycle usage (API key required) |
 | `POST /v1/responses` | OpenAI Responses |
 | `POST /v1/chat/completions` | OpenAI Chat Completions |
 | `POST /v1/assistants` | OpenAI Assistants |
@@ -94,6 +95,16 @@ tabbit2api-rust login --refresh
 ```text
 GET /v1/models/tabbit%2Fpriority
 ```
+
+## `GET /v1/quotas`
+
+Reads the signed-in account's subscription-cycle usage for local quota managers such as Fmodel:
+
+```powershell
+curl.exe -H "Authorization: Bearer sk-tabbit-local" http://127.0.0.1:50124/v1/quotas
+```
+
+`usage_percentage` is the **used percentage** shown by Tabbit's web UI, not a token count, money balance, or exact number of remaining credits. The response includes plan name/status, cycle dates, and reset time, and deliberately removes account identifiers such as `user_id`. This reads an internal Tabbit web endpoint rather than an official public API and may change without notice.
 
 ## `POST /v1/responses`
 

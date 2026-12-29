@@ -1004,12 +1004,14 @@ dependencies = [
 
 [[package]]
 name = "tabbit2api-rust"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "anthropic-rs",
  "attachments-rs",
  "axum",
  "futures-util",
+ "hyper",
+ "hyper-util",
  "mimalloc",
  "models-rs",
  "openai-chat-rs",
@@ -1036,6 +1038,7 @@ version = "1.54.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
 dependencies = [
+ "bytes",
  "libc",
  "mio",
  "pin-project-lite",
